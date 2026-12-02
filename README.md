@@ -8,6 +8,7 @@ Claude skills, one folder each. The copy saved in the Claude account is the one 
 | [bpmn](bpmn-skills/bpmn/) | Business process diagrams in full BPMN 2.0.2, with the spec distilled in [spec.md](bpmn-skills/bpmn/spec.md) |
 | [bpmn-light](bpmn-skills/bpmn-light/) | Business process diagrams in the small BPMN subset anyone can read |
 | [bpmn-mermaid](bpmn-skills/bpmn-mermaid/) | BPMN-style process sketches in Mermaid, for GitHub and Copilot |
+| [breakdown](breakdown/) | HTML page that breaks a dense document into a click-to-expand tree of graded points and a table of key figures, each opening to the verbatim text |
 | [carovision](carovision/) | Typeset documents as a classic trade-book PDF (Times, Bodoni Bold) |
 | [obsidian-graph](obsidian-graph/) | Read-only HTML page of an Obsidian vault: touch force graph, filters, and a reader with links and backlinks |
 | [one-pager](one-pager/) | One-page PDF, with a chart, explaining one concept or comparing two things |
