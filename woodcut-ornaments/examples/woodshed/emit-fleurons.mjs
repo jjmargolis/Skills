@@ -1,7 +1,7 @@
 // Writes the chosen fleurons as an ES module of inline-SVG strings for the app.
 //   node emit-fleurons.mjs <path/to/fleurons.js>
 import { build } from './fleurons.mjs';
-import { inlineSvg } from '../../scene.mjs';
+import { inlineSvg } from '../../targets/svg.mjs';
 import { writeFileSync } from 'node:fs';
 
 const INK = '#010101', CUT = '#FEFEFE', S = build(INK, CUT); // two colours nothing else uses

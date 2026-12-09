@@ -236,9 +236,13 @@ export const xfAll = (m, ps) => ps.map(p => xfPath(m, p));
 export const mirrorX = ps => xfAll(xf.flipX(), ps);
 
 // ---- output -----------------------------------------------------------------------------
-const fmt = n => { const s = (Math.round(n * 100) / 100).toFixed(2).replace(/\.?0+$/, ''); return s === '-0' ? '0' : s; };
-/** SVG / Android path data (same grammar) in a y-down frame: sweep flag 1 = positive angle. */
-export function pathData(paths) {
+const fmtTo = decimals => n => { const k = 10 ** decimals, s = (Math.round(n * k) / k).toFixed(decimals).replace(/\.?0+$/, ''); return s === '-0' ? '0' : s; };
+/**
+ * SVG / Android path data (same grammar) in a y-down frame: sweep flag 1 = positive angle.
+ * Coordinates are written to `decimals` places; PROOF.md bounds what that rounding costs.
+ */
+export function pathData(paths, { decimals = 2 } = {}) {
+  const fmt = fmtTo(decimals);
   let d = '';
   for (const p of paths) {
     if (!p.segs.length) continue;
@@ -251,9 +255,10 @@ export function pathData(paths) {
         if (!home) d += `L${fmt(s.p1.x)},${fmt(s.p1.y)}`;
         return;
       }
-      // an arc of about a half turn or more is written in two, so that rounded end points
-      // can neither flip it to the other side nor fall further apart than its diameter
-      const parts = Math.abs(s.da) > 3 ? 2 : 1;
+      // written in pieces of at most a quarter turn: rounding the end points and radius then
+      // moves no point of the arc by more than a few units of the last decimal (PROOF.md, 4);
+      // near a half turn the centre would swing far for a small rounding
+      const parts = Math.ceil(Math.abs(s.da) / (Math.PI / 2) - 1e-9);
       for (let i = 0; i < parts; i++) {
         const da = s.da / parts, e = add(s.c, polar(s.r, s.a0 + da * (i + 1)));
         d += `A${fmt(s.r)},${fmt(s.r)} 0 ${Math.abs(da) > Math.PI ? 1 : 0},${da > 0 ? 1 : 0} ${fmt(e.x)},${fmt(e.y)}`;
@@ -269,30 +274,46 @@ export const nodeCount = paths => paths.reduce((n, p) => n + p.segs.length + 1, 
 xf.basis = (u, n, o, s = 1) => ({ a: u.x * s, b: u.y * s, c: n.x * s, d: n.y * s, e: o.x, f: o.y });
 
 /**
- * A gouge cut: the band round a chain of arcs whose half-width runs from h[0] at the start
- * to h[n] at the end (0 for a point). Each edge is its own tangent arc chain, so the band
- * has no steps; it is built from the far end back so that end closes cleanly.
+ * Biarc: the two arcs, joined tangent, that leave p0 in heading h0 and arrive at p1 in heading
+ * h1 (the equal-tangent-length biarc). When a single arc already does this, both halves lie on
+ * it. Lines stand in for arcs of infinite radius.
+ */
+export function biarc(p0, h0, p1, h1) {
+  const t0 = polar(1, h0), t1 = polar(1, h1), d = sub(p1, p0), t = add(t0, t1);
+  const c = 1 - dot(t0, t1), vt = dot(d, t);
+  const k = c < 1e-12 ? dot(d, d) / (4 * dot(d, t0)) : (-vt + Math.sqrt(vt * vt + 2 * c * dot(d, d))) / (2 * c);
+  const j = lerp(add(p0, mul(t0, k)), sub(p1, mul(t1, k)), 0.5);
+  return [arcFromTangent(p0, h0, j), arcToTangent(j, p1, h1)];
+}
+
+/**
+ * A gouge cut: the band round a chain of arcs whose half-width is h[i] at the i-th joint of
+ * the chain (h[0] at the start, h[n] at the end; 0 for a point). Each edge is walked from the
+ * far end back, leaving the end parallel to the centre line, and every piece is the one arc
+ * that carries on tangent from the last piece and lands exactly h[i] off the centre line,
+ * square to it, at the next joint (Turtle.arcTo). So the width is exact at every joint and each
+ * edge is a tangent chain of single arcs, with no inflection between joints.
  * `arcs` is [{r, turn}] walked from `start` in direction `heading`.
+ * Returns the closed outline, the centre line's end and heading, and the two edges on their
+ * own, each walked from the far end back to the start: `left` lies on the left of that
+ * backward walk (the outside of a chain that turns left), `right` on its right.
  */
 export function gouge(start, heading, arcs, h) {
   const mid = new Turtle(start, heading);
   for (const a of arcs) mid.arc(a.r, a.turn);
-  const n = arcs.length, back = mid.h + Math.PI;
+  const n = arcs.length;
+  const joint = i => (i < n ? segStart(mid.segs[i]) : segEnd(mid.segs[n - 1]));
+  const along = i => (i < n ? segHeading(mid.segs[i], 0) : segHeading(mid.segs[n - 1], 1));
+  // side +1 is the left of the backward walk, the right of the forward one
+  const at = (side, i) => add(joint(i), polar(side * h[i], along(i) - Math.PI / 2));
   const edge = side => {
-    const t = new Turtle(add(mid.p, polar(side * h[n], back - Math.PI / 2)), back);
-    for (let i = n - 1; i >= 0; i--) {
-      const a = arcs[i], s = -Math.sign(a.turn); // walking back, the arc turns the other way
-      // +1 is the edge on the left of the backward walk; it is the outer edge when s < 0
-      const out = side * -s, grow = (h[i] - h[i + 1]) / (1 - Math.cos(a.turn));
-      t.arc(a.r + out * (h[i + 1] + grow), s * Math.abs(a.turn));
-    }
-    return t;
+    const t = new Turtle(at(side, n), along(n) + Math.PI);
+    for (let i = n - 1; i >= 0; i--) t.arcTo(at(side, i));
+    return t.segs;
   };
   const l = edge(1), r = edge(-1);
-  return {
-    outline: path([...l.segs, L(l.p, r.p), ...r.segs.map(revSeg).reverse(), L(segStart(r.segs[0]), segStart(l.segs[0]))], true),
-    end: mid.p, endHeading: mid.h,
-    // the two edges on their own, each walked from the far end back to the start
-    left: l.segs, right: r.segs,
-  };
+  const lEnd = segEnd(l.at(-1)), rEnd = segEnd(r.at(-1)), lStart = segStart(l[0]), rStart = segStart(r[0]);
+  const outline = [...l, L(lEnd, rEnd), ...r.map(revSeg).reverse()];
+  if (dist(rStart, lStart) > 1e-12) outline.push(L(rStart, lStart));
+  return { outline: path(outline, true), end: mid.p, endHeading: mid.h, left: l, right: r };
 }
