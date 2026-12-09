@@ -2,7 +2,7 @@
 import {
   v, add, sub, polar, dist, rad, angleOf, L, A, arcSag, segEnd, segStart,
   path, circle, polygon, polyline, Turtle, revSeg,
-} from '../../kit.mjs';
+} from '../../woodcut-ornaments/kit.mjs';
 
 /** A bow of length `len`. Thicknesses are about twice life size so it survives at 48 dp. */
 export function bow(len = 100, o = {}) {

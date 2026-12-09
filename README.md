@@ -15,11 +15,13 @@ Claude skills, one folder each. The copy saved in the Claude account is the one 
 | [political-spectrum-heatmap](political-spectrum-heatmap/) | Sourced chart of where voter guides agree and disagree on a ballot |
 | [reading-packet](reading-packet/) | One PDF of excerpts from many sources, each sized to a time budget, with divider pages, source-page stamps and bookmarks |
 | [voronoi-treemap](voronoi-treemap/) | Circular Voronoi treemap of a 2- or 3-level dataset: a disc of cells sized by value, grouped by colour and rim arcs |
-| [woodcut-ornaments](woodcut-ornaments/) | Vector ornaments and app icons in a two-ink woodcut style, drawn from lines and arcs: a cutsheet of coded options to pick from, then SVG, inline SVG or Android VectorDrawable |
+| [woodcut-ornaments](woodcut-ornaments/) | Drawings in a two-ink woodcut style, written as geometry of lines and arcs: six independent takes on a cutsheet, then SVG, inline SVG or Android VectorDrawable, each file proved against the exact geometry ([PROOF.md](woodcut-ornaments/PROOF.md)) |
 
 `bpmn/spec.md` is distilled from the OMG BPMN 2.0.2 specification, available from [omg.org/spec/BPMN/2.0.2](https://www.omg.org/spec/BPMN/2.0.2/).
 
 Charts made with voronoi-treemap are in [charts/](charts/): 2026 midterm donors, FY2025 federal outlays and holders of the federal debt. Each folder holds the data CSV, the PNG, SVG and PDF, and `proof.md`, which reconciles the data to its published total and records the measured area error. [charts/poster](charts/poster/) sets the federal outlays and debt charts on one A2 sheet as a print-ready vector PDF, with every source cited and linked; `poster.py` rebuilds it.
+
+[drawings/woodshed](drawings/woodshed/) is a finished woodcut-ornaments project, kept outside the skill: a launcher icon and UI fleurons for a phone app, from first cutsheet to shipped files.
 
 Packaged copies of carovision and one-pager, ready to upload to the Claude account, are in [dist/](dist/).
 

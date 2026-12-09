@@ -5,7 +5,7 @@
 //
 // <sheet.mjs> default-exports
 //   { title, sub, groups: [{ title, sub, cols, ground, options: [{ code, name, note, big, small }] }] }
-// where `big` is an <svg> string and `small` a list of them (scene.mjs: ornamentSvg, iconSvg).
+// where `big` is an <svg> string and `small` a list of them (scene.mjs: drawingSvg; targets/android.mjs: iconSvg).
 // `ground` is a CSS background for the group's cells, when the options need to be judged on
 // something other than paper (a wallpaper, a dark bar).
 import { png, done } from './render.mjs';
