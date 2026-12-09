@@ -1,12 +1,12 @@
 // Cutsheet of the fleurons: the first sheet (four groups of six) and the later rounds.
-//   node ../../cutsheet.mjs fleurons-sheet.mjs fleurons-cutsheet.png
+//   node ../../woodcut-ornaments/cutsheet.mjs fleurons-sheet.mjs fleurons-cutsheet.png
 import { build, NAMES } from './fleurons.mjs';
-import { ornamentSvg } from '../../scene.mjs';
+import { drawingSvg } from '../../woodcut-ornaments/scene.mjs';
 
 const INK = '#2A241C', PAPER = '#EAE2D0';
 const S = build(INK, PAPER);
 // P6 is lettering, the one piece set in type instead of drawn from lines and arcs.
-const draw = (f, px) => ornamentSvg(f, px).replace('</svg>', f.text
+const draw = (f, px) => drawingSvg(f, px).replace('</svg>', f.text
   ? `<text x="0" y="8.5" text-anchor="middle" direction="rtl" font-family="'Frank Ruhl Libre',serif" font-weight="900" font-size="25" fill="${f.ink}">${f.text}</text></svg>` : '</svg>');
 const first = (g, big, small) => Object.keys(S[g]).map((k, i) => ({ code: `${g}${i + 1}`, name: NAMES[g][k], big: draw(S[g][k](), big), small: [draw(S[g][k](), small)] }));
 // later rounds: `scale` is CSS pixels per unit at the size used in the app

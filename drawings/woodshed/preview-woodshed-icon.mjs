@@ -2,9 +2,8 @@
 //   node preview-woodshed-icon.mjs <android res dir> <png file>
 // Full colour under the Samsung and Pixel masks, the themed layer tinted light and dark, and
 // the same four at launcher size.
-import { vectorDrawableToSvg } from '../../vd.mjs';
-import { MASKS } from '../../scene.mjs';
-import { png, done } from '../../render.mjs';
+import { vectorDrawableToSvg, MASKS } from '../../woodcut-ornaments/targets/android.mjs';
+import { png, done } from '../../woodcut-ornaments/render.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 const [res, out] = process.argv.slice(2);

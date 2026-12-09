@@ -3,14 +3,14 @@
 // res/drawable/ic_launcher_{background,foreground,monochrome}.xml, the two adaptive icons in
 // res/mipmap-anydpi-v26/, and the whole picture as one SVG.
 import { woodshedIcon, layers, TAN, VIOLET } from './woodshed-icon.mjs';
-import { vectorDrawable, adaptiveIcon } from '../../vd.mjs';
-import { svgDocument } from '../../scene.mjs';
-import { nodeCount } from '../../kit.mjs';
+import { vectorDrawable, adaptiveIcon } from '../../woodcut-ornaments/targets/android.mjs';
+import { svgFile } from '../../woodcut-ornaments/targets/svg.mjs';
+import { nodeCount } from '../../woodcut-ornaments/kit.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-const [res, svgFile] = process.argv.slice(2);
-if (!res || !svgFile) throw new Error('usage: node build-woodshed-icon.mjs <android res dir> <svg file>');
+const [res, svgOut] = process.argv.slice(2);
+if (!res || !svgOut) throw new Error('usage: node build-woodshed-icon.mjs <android res dir> <svg file>');
 const icon = woodshedIcon(), L = layers(icon);
 const made = 'Generated with the woodcut-ornaments skill (jjmargolis/Skills); redraw it there.';
 const files = {
@@ -29,7 +29,8 @@ const files = {
   ] }),
   [join(res, 'mipmap-anydpi-v26/ic_launcher.xml')]: adaptiveIcon(),
   [join(res, 'mipmap-anydpi-v26/ic_launcher_round.xml')]: adaptiveIcon(),
-  [svgFile]: svgDocument([...L.background, ...L.foreground], {
+  [svgOut]: svgFile({ items: [...L.background, ...L.foreground], box: [0, 0, 108, 108] }, {
+    px: 432,
     title: 'Woodshed',
     about: [
       "The Woodshed launcher icon: a fiddle's head under a half sun, violet woodcut ink on tan paper.",

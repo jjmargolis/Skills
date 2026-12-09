@@ -1,8 +1,9 @@
 // Cutsheet of the launcher icon, round by round: A to F, the bow for F, the rays for F2, then
 // the scroll alone and centred on its neck.
-//   node ../../cutsheet.mjs icon-sheet.mjs icon-cutsheet.png
+//   node ../../woodcut-ornaments/cutsheet.mjs icon-sheet.mjs icon-cutsheet.png
 import * as D from './icon.mjs';
-import { iconSvg, stats } from '../../scene.mjs';
+import { stats } from '../../woodcut-ornaments/scene.mjs';
+import { iconSvg } from '../../woodcut-ornaments/targets/android.mjs';
 
 const NOTE = {
   A: 'Upright fiddle on a sun disc, bow crossed behind the neck. The rays go straight and flame by turns.',

@@ -3,7 +3,7 @@ import {
   v, add, sub, mul, unit, polar, len, dist, rad, angleOf, leftOf, lerp, TAU,
   L, A, arcThrough, arcFromTangent, arcSag, circleCircle, lineCircleT, segEnd, segStart, segHeading,
   path, revPath, circle, polygon, Turtle, offset, strokeOutline, xf, xfPath, xfAll, revSeg, sample, gouge,
-} from '../../kit.mjs';
+} from '../../woodcut-ornaments/kit.mjs';
 
 /**
  * Body outline: nine arcs a side, tangent to one another except at the four corners. Each arc's centre
@@ -172,14 +172,20 @@ export function headInk(P, { nutGap = 4, stringW = 0.78, neckDrawn = 90 } = {}) 
   // at W, below the throat. Its two edges are tangent chains of their own (see `gouge`), and
   // the mouth's cap runs through the centreline's start, which lies on the volute's rim.
   const outerEdge = channel.left.map(revSeg).reverse(), innerEdge = channel.right; // mouth -> point, point -> mouth
-  const first = outerEdge[0];
-  let W = null, aW = 0;
-  for (const u of lineCircleT(v(-x1, 0), v(0, 1), first.c, first.r)) {
-    let a = angleOf(sub(v(-x1, u), first.c)) - first.a0;
-    while (a < 0) a += TAU;
-    if (a > 0 && a < first.da) { W = v(-x1, u); aW = a; }
+  // W: the first crossing of the pegbox wall along the outer edge, walking in from the mouth
+  let W = null, wi = -1, wSeg = null;
+  for (let i = 0; i < outerEdge.length && !W; i++) {
+    const s = outerEdge[i];
+    if (s.k !== 'A') continue;
+    const hits = lineCircleT(v(-x1, 0), v(0, 1), s.c, s.r).map(u => {
+      let a = (angleOf(sub(v(-x1, u), s.c)) - s.a0) * Math.sign(s.da);
+      while (a < 0) a += TAU;
+      return { u, a };
+    }).filter(h => h.a > 0 && h.a < Math.abs(s.da)).sort((p, q) => p.a - q.a);
+    if (hits.length) { W = v(-x1, hits[0].u); wi = i; wSeg = A(s.c, s.r, s.a0 + Math.sign(s.da) * hits[0].a, s.da - Math.sign(s.da) * hits[0].a); }
   }
   if (!W) throw new Error('the channel misses the pegbox wall');
+  const first = outerEdge[0];
   if (!(W.y < throat.y && W.y > yN + g)) throw new Error('the channel mouth is off the pegbox wall');
   // The mouth's cap runs from the inner edge's end out across the volute's rim; S is where it
   // crosses the rim, and the rim is kept from there back.
@@ -203,7 +209,7 @@ export function headInk(P, { nutGap = 4, stringW = 0.78, neckDrawn = 90 } = {}) 
   const rim = [...rimAll.slice(0, si), A(rimAll[si].c, rimAll[si].r, rimAll[si].a0, rimAll[si].da * sf)]; // the volute's rim as far as the mouth
   const scroll = path([
     L(v(-x1, yN + g), W),
-    A(first.c, first.r, first.a0 + aW, first.da - aW), ...outerEdge.slice(1),
+    wSeg, ...outerEdge.slice(wi + 1),
     ...innerEdge,
     L(CI, S),
     ...rim.map(revSeg).reverse(),
