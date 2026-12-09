@@ -20,22 +20,23 @@ export async function png(svgOrHtml, file, { width, height, scale = 1, bg = 'tra
 }
 
 /**
- * Rasterise two <svg> documents at px x px and compare every pixel, alpha included (or over
- * the colour `bg`, when given). Returns {differing, worst, worstLuma}: the count of unequal
- * pixels, the largest difference in any channel, and the largest difference in brightness.
+ * Rasterise two <svg> documents at px x px (or px wide and `height` high) and compare every
+ * pixel, alpha included (or over the colour `bg`, when given). Returns {differing, worst,
+ * worstLuma}: the count of unequal pixels, the largest difference in any channel, and the
+ * largest difference in brightness.
  */
-export async function pixelDiff(svgA, svgB, px, { bg = null } = {}) {
+export async function pixelDiff(svgA, svgB, px, { bg = null, height = px } = {}) {
   browser ??= await chromium.launch();
   const page = await browser.newPage();
-  const result = await page.evaluate(async ([a, b, size, ground]) => {
+  const result = await page.evaluate(async ([a, b, size, tall, ground]) => {
     const raster = async svg => {
       const img = new Image();
       img.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
       await img.decode();
-      const ctx = Object.assign(document.createElement('canvas'), { width: size, height: size }).getContext('2d');
-      if (ground) { ctx.fillStyle = ground; ctx.fillRect(0, 0, size, size); }
-      ctx.drawImage(img, 0, 0, size, size);
-      return ctx.getImageData(0, 0, size, size).data;
+      const ctx = Object.assign(document.createElement('canvas'), { width: size, height: tall }).getContext('2d');
+      if (ground) { ctx.fillStyle = ground; ctx.fillRect(0, 0, size, tall); }
+      ctx.drawImage(img, 0, 0, size, tall);
+      return ctx.getImageData(0, 0, size, tall).data;
     };
     const [da, db] = [await raster(a), await raster(b)];
     let differing = 0, worst = 0, worstLuma = 0;
@@ -45,7 +46,7 @@ export async function pixelDiff(svgA, svgB, px, { bg = null } = {}) {
       if (d) { differing++; worst = Math.max(worst, d); worstLuma = Math.max(worstLuma, Math.floor((299 * r + 587 * g + 114 * bl) / 1000)); }
     }
     return { differing, worst, worstLuma };
-  }, [svgA, svgB, px, bg]);
+  }, [svgA, svgB, px, Math.round(height), bg]);
   await page.close();
   return result;
 }

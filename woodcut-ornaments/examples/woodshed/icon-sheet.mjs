@@ -2,7 +2,8 @@
 // the scroll alone and centred on its neck.
 //   node ../../cutsheet.mjs icon-sheet.mjs icon-cutsheet.png
 import * as D from './icon.mjs';
-import { iconSvg, stats } from '../../scene.mjs';
+import { stats } from '../../scene.mjs';
+import { iconSvg } from '../../targets/android.mjs';
 
 const NOTE = {
   A: 'Upright fiddle on a sun disc, bow crossed behind the neck. The rays go straight and flame by turns.',
