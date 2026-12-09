@@ -1,4 +1,7 @@
 // Geometry kit: every shape is a chain of straight lines and circular arcs.
+// Angles and sides are those of the maths frame: a positive angle turns from +x towards +y and
+// "left" is +90° from the direction of travel. Drawings use a y-down frame, so on screen a
+// positive turn is clockwise and "left" of travel is on the traveller's right.
 export const TAU = Math.PI * 2;
 export const rad = d => (d * Math.PI) / 180;
 export const deg = r => (r * 180) / Math.PI;
@@ -92,7 +95,7 @@ export class Turtle {
   constructor(p, heading) { this.p = p; this.h = heading; this.segs = []; }
   line(d) { const q = add(this.p, polar(d, this.h)); this.segs.push(L(this.p, q)); this.p = q; return this; }
   to(q) { this.h = angleOf(sub(q, this.p)); this.segs.push(L(this.p, q)); this.p = q; return this; }
-  /** Arc of radius r turning by `turn` radians (positive = to the left). */
+  /** Arc of radius r turning by `turn` radians (positive: to the left, clockwise on screen). */
   arc(r, turn) {
     const c = add(this.p, polar(r, this.h + (Math.sign(turn) * Math.PI) / 2));
     const a0 = angleOf(sub(this.p, c));

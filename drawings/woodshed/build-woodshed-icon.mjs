@@ -3,9 +3,9 @@
 // res/drawable/ic_launcher_{background,foreground,monochrome}.xml, the two adaptive icons in
 // res/mipmap-anydpi-v26/, and the whole picture as one SVG.
 import { woodshedIcon, layers, TAN, VIOLET } from './woodshed-icon.mjs';
-import { vectorDrawable, adaptiveIcon } from '../../targets/android.mjs';
-import { svgFile } from '../../targets/svg.mjs';
-import { nodeCount } from '../../kit.mjs';
+import { vectorDrawable, adaptiveIcon } from '../../woodcut-ornaments/targets/android.mjs';
+import { svgFile } from '../../woodcut-ornaments/targets/svg.mjs';
+import { nodeCount } from '../../woodcut-ornaments/kit.mjs';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 

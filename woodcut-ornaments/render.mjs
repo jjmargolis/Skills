@@ -23,7 +23,7 @@ export async function png(svgOrHtml, file, { width, height, scale = 1, bg = 'tra
  * Rasterise two <svg> documents at px x px (or px wide and `height` high) and compare every
  * pixel, alpha included (or over the colour `bg`, when given). Returns {differing, worst,
  * worstLuma}: the count of unequal pixels, the largest difference in any channel, and the
- * largest difference in brightness.
+ * largest difference in brightness, and `at`, the pixel where that is.
  */
 export async function pixelDiff(svgA, svgB, px, { bg = null, height = px } = {}) {
   browser ??= await chromium.launch();
@@ -39,13 +39,13 @@ export async function pixelDiff(svgA, svgB, px, { bg = null, height = px } = {})
       return ctx.getImageData(0, 0, size, tall).data;
     };
     const [da, db] = [await raster(a), await raster(b)];
-    let differing = 0, worst = 0, worstLuma = 0;
+    let differing = 0, worst = 0, worstLuma = 0, at = null;
     for (let i = 0; i < da.length; i += 4) {
       const r = Math.abs(da[i] - db[i]), g = Math.abs(da[i + 1] - db[i + 1]), bl = Math.abs(da[i + 2] - db[i + 2]), al = Math.abs(da[i + 3] - db[i + 3]);
       const d = Math.max(r, g, bl, al);
-      if (d) { differing++; worst = Math.max(worst, d); worstLuma = Math.max(worstLuma, Math.floor((299 * r + 587 * g + 114 * bl) / 1000)); }
+      if (d) { differing++; worst = Math.max(worst, d); const l = Math.floor((299 * r + 587 * g + 114 * bl) / 1000); if (l > worstLuma) { worstLuma = l; at = [(i / 4) % size, Math.floor(i / 4 / size)]; } }
     }
-    return { differing, worst, worstLuma };
+    return { differing, worst, worstLuma, at };
   }, [svgA, svgB, px, Math.round(height), bg]);
   await page.close();
   return result;

@@ -193,12 +193,13 @@ const record = (claim, worst, limit, unit = '') => results.push({ claim, worst, 
 }
 
 // 7. Path data: written at k decimals and read back by the SVG specification's own arc
-//    conversion, every outline stays within the bound of PROOF.md section 4, 4.5 ε with
-//    ε = 0.5·10^-k the rounding of one number, and every shape turns as drawn.
+//    conversion, every outline stays within the bound of PROOF.md section 4, (2 + √2 − 1) ε
+//    to first order with ε = 0.5·10^-k the rounding of one number (2.5 ε allowed), and every
+//    shape turns as drawn.
 {
   for (const decimals of [2, 6]) {
     let worst = 0, turns = true;
-    const limit = 4.5 * 0.5 * 10 ** -decimals;
+    const limit = 2.5 * 0.5 * 10 ** -decimals;
     for (let i = 0; i < N; i++) {
       const p = rng() < 0.3
         ? circle(v(between(-40, 40), between(-40, 40)), between(0.5, 40))
@@ -225,7 +226,7 @@ const record = (claim, worst, limit, unit = '') => results.push({ claim, worst, 
 let failed = 0;
 for (const r of results) {
   const w = r.worst === 0 ? '0' : r.worst.toExponential(2);
-  console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.claim.padEnd(78)} worst ${w}${r.unit ? ' ' + r.unit : ''} (limit ${r.limit})`);
+  console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.claim.padEnd(78)} worst ${w}${r.unit ? ' ' + r.unit : ''} (limit ${+r.limit.toPrecision(3)})`);
   if (!r.ok) failed++;
 }
 console.log(failed ? `${failed} of ${results.length} claims failed` : `all ${results.length} claims hold`);

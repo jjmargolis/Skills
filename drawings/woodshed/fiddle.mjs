@@ -3,7 +3,7 @@ import {
   v, add, sub, mul, unit, polar, len, dist, rad, angleOf, leftOf, lerp, TAU,
   L, A, arcThrough, arcFromTangent, arcSag, circleCircle, lineCircleT, segEnd, segStart, segHeading,
   path, revPath, circle, polygon, Turtle, offset, strokeOutline, xf, xfPath, xfAll, revSeg, sample, gouge,
-} from '../../kit.mjs';
+} from '../../woodcut-ornaments/kit.mjs';
 
 /**
  * Body outline: nine arcs a side, tangent to one another except at the four corners. Each arc's centre

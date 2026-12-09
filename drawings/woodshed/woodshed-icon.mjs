@@ -8,9 +8,9 @@
 //
 // Canvas: Android's adaptive icon, 108 x 108 dp, y down. A launcher shows the middle 72 dp
 // through its mask, and only the circle of radius 33 about the centre is safe from every mask.
-import { v, add, rad, polygon, xf, xfAll, ap, wound, sample, dist } from '../../kit.mjs';
+import { v, add, rad, polygon, xf, xfAll, ap, wound, sample, dist } from '../../woodcut-ornaments/kit.mjs';
 import { fiddle } from './fiddle.mjs';
-import { sunRays } from '../../parts.mjs';
+import { sunRays } from '../../woodcut-ornaments/parts.mjs';
 
 export const TAN = '#D9BC8A', VIOLET = '#3A2358';
 export const CANVAS = 108, CENTRE = v(54, 54), SAFE = 33;
