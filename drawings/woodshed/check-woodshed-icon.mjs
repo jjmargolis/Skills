@@ -1,6 +1,6 @@
 // Check the written files against the geometry they were written from:
 //   node check-woodshed-icon.mjs <android res dir> <svg file>
-// 1. Outlines and 2. pixels: prove.mjs, for every file (the slot is a hole only because it
+// 1. Outlines and 2. pixels: check.mjs, for every file (the slot is a hole only because it
 //    turns against the scroll, which the outline check holds it to).
 // 3. Composition: neck on the centre line, scroll and pegs inside the safe circle, neck and
 //    straight rays running off the canvas, rays clear of the figure.
@@ -8,7 +8,7 @@ import { woodshedIcon, layers, CENTRE, SAFE } from './woodshed-icon.mjs';
 import { readVectorDrawable } from '../../woodcut-ornaments/targets/android.mjs';
 import { readSvgFile } from '../../woodcut-ornaments/targets/svg.mjs';
 import { sample } from '../../woodcut-ornaments/kit.mjs';
-import { proveFile } from '../../woodcut-ornaments/prove.mjs';
+import { checkFile } from '../../woodcut-ornaments/check.mjs';
 import { done } from '../../woodcut-ornaments/render.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -19,11 +19,11 @@ const fail = [];
 // 1 and 2: outlines and pixels, for every written file
 for (const layer of ['background', 'foreground', 'monochrome']) {
   const file = `drawable/ic_launcher_${layer}.xml`;
-  const r = await proveFile({ label: file, text: readFileSync(join(res, file), 'utf8'), items: L[layer], box, read: readVectorDrawable });
+  const r = await checkFile({ label: file, text: readFileSync(join(res, file), 'utf8'), items: L[layer], box, read: readVectorDrawable });
   r.lines.forEach(l => console.log(l)); fail.push(...r.fail);
 }
 {
-  const r = await proveFile({ label: 'svg', text: readFileSync(svgFile, 'utf8'), items: [...L.background, ...L.foreground], box, read: readSvgFile });
+  const r = await checkFile({ label: 'svg', text: readFileSync(svgFile, 'utf8'), items: [...L.background, ...L.foreground], box, read: readSvgFile });
   r.lines.forEach(l => console.log(l)); fail.push(...r.fail);
 }
 await done();

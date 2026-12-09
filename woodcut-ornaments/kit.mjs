@@ -242,7 +242,7 @@ export const mirrorX = ps => xfAll(xf.flipX(), ps);
 const fmtTo = decimals => n => { const k = 10 ** decimals, s = (Math.round(n * k) / k).toFixed(decimals).replace(/\.?0+$/, ''); return s === '-0' ? '0' : s; };
 /**
  * SVG / Android path data (same grammar) in a y-down frame: sweep flag 1 = positive angle.
- * Coordinates are written to `decimals` places; PROOF.md bounds what that rounding costs.
+ * Coordinates are written to `decimals` places.
  */
 export function pathData(paths, { decimals = 2 } = {}) {
   const fmt = fmtTo(decimals);
@@ -259,8 +259,8 @@ export function pathData(paths, { decimals = 2 } = {}) {
         return;
       }
       // written in pieces of at most a quarter turn: rounding the end points and radius then
-      // moves no point of the arc by more than a few units of the last decimal (PROOF.md, 4);
-      // near a half turn the centre would swing far for a small rounding
+      // moves no point of the arc by more than about 2.5 units of the last decimal; near a
+      // half turn the centre would swing far for a small rounding
       const parts = Math.ceil(Math.abs(s.da) / (Math.PI / 2) - 1e-9);
       for (let i = 0; i < parts; i++) {
         const da = s.da / parts, e = add(s.c, polar(s.r, s.a0 + da * (i + 1)));
