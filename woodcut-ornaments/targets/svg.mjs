@@ -1,7 +1,7 @@
 // Target: the web and anything that reads SVG (print, design tools, docs).
 //   svgFile    a standalone .svg file in the drawing's own colours
 //   inlineSvg  markup for a web page that takes its colours from the page's CSS
-// Each writer has a reader beside it that gives back what a browser will draw, for prove.mjs.
+// Each writer has a reader beside it that gives back what a browser will draw, for check.mjs.
 import { svgItems, boxOf, coloursOf } from '../scene.mjs';
 
 const comment = lines => ['<!--', ...lines.map(l => `    ${l}`), '-->'].join('\n  ');
@@ -47,7 +47,7 @@ export function inlineSvg(f, { ink, paper, id, decimals = 2 }) {
   const [x, y, w, h] = boxOf(f);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x} ${y} ${w} ${h}" aria-hidden="true">${body}</svg>`;
 }
-/** The stylesheet a page needs for inline SVG; the proof draws it with exactly this. */
+/** The stylesheet a page needs for inline SVG; the check draws it with exactly this. */
 export const inlineCss = (ink, paper) => `svg{color:${ink}} .cut{fill:${paper}} .cut-line{fill:none;stroke:${paper}}`;
 /** What a page with that stylesheet draws, `px` wide. */
 export function readInline(text, px, { ink, paper }) {

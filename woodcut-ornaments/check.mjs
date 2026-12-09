@@ -1,4 +1,4 @@
-// Proves written files against the geometry they were written from, the same way for every
+// Checks written files against the geometry they were written from, the same way for every
 // target. For each file:
 //   1. Outlines. Every path in the file is read back by pathcheck.mjs (an independent parser
 //      that rebuilds arcs by the SVG specification's own rules) and must lie within `tol` of
@@ -10,13 +10,13 @@
 //      reaches half the smallest brightness gap between the drawing's colours.
 //   3. Composition. Whatever the design itself must satisfy, as {name, ok, detail} checks.
 //
-//   node prove.mjs <module.mjs> <export> <out-dir> [--px 864] [--tol units]
+//   node check.mjs <module.mjs> <export> <out-dir> [--px 864] [--tol units]
 //
 // <export> names a drawing in <module.mjs>, or a function returning one: {items, w, h} or
 // {items, box}, or an adaptive icon {layers: {background, foreground, monochrome}} (or the
 // bare layers). It may
 // carry `inks: {ink, paper}` (to write inline SVG too) and `checks: () => [{name, ok, detail}]`.
-// Writes every file its target set allows into <out-dir>, proves each, exits 1 on any failure.
+// Writes every file its target set allows into <out-dir>, checks each, exits 1 on any failure.
 import { pathLists, svgItems, boxOf, coloursOf } from './scene.mjs';
 import { sample } from './kit.mjs';
 import { strayOf } from './pathcheck.mjs';
@@ -53,9 +53,9 @@ export function exactSvg(items, box, px) {
  * Prove one written file. `items` and `box` are the exact drawing it was written from; `read`
  * turns the file's text into the <svg> its target draws, `px` wide.
  */
-export async function proveFile({ label, text, items, box, read, tol = null, px = 864, colours = coloursOf(items) }) {
+export async function checkFile({ label, text, items, box, read, tol = null, px = 864, colours = coloursOf(items) }) {
   const lines = [], fail = [];
-  tol ??= (0.1 * box[2]) / px; // a tenth of a pixel at the size the proof draws
+  tol ??= (0.1 * box[2]) / px; // a tenth of a pixel at the size the check draws
   // 1. outlines
   const written = [...text.matchAll(/(?:android:pathData|\bd)="([^"]*)"/g)].map(m => m[1]);
   const lists = pathLists(items);
@@ -76,14 +76,14 @@ export async function proveFile({ label, text, items, box, read, tol = null, px 
 }
 
 /** Run a drawing's own composition checks. */
-export function proveComposition(checks = []) {
+export function checkComposition(checks = []) {
   const lines = [], fail = [];
   for (const c of checks) { lines.push(`${c.ok ? 'ok  ' : 'FAIL'} ${c.name}${c.detail ? `: ${c.detail}` : ''}`); if (!c.ok) fail.push(c.name); }
   return { lines, fail };
 }
 
-/** Write every target a drawing allows into `dir` and prove each file. */
-export async function writeAndProve(f, name, dir, { px = 864, tol = null, about = [] } = {}) {
+/** Write every target a drawing allows into `dir` and check each file. */
+export async function writeAndCheck(f, name, dir, { px = 864, tol = null, about = [] } = {}) {
   mkdirSync(dir, { recursive: true });
   const results = [];
   const put = (file, text) => { writeFileSync(join(dir, file), text); return text; };
@@ -93,11 +93,11 @@ export async function writeAndProve(f, name, dir, { px = 864, tol = null, about 
     for (const [layer, items] of Object.entries(f.layers)) {
       if (!items.length) continue;
       const text = put(`ic_launcher_${layer}.xml`, vectorDrawable(items, { about }));
-      results.push(await proveFile({ label: `ic_launcher_${layer}.xml`, text, items, box, read: readVectorDrawable, tol, px }));
+      results.push(await checkFile({ label: `ic_launcher_${layer}.xml`, text, items, box, read: readVectorDrawable, tol, px }));
     }
     const full = [...f.layers.background, ...f.layers.foreground];
     const text = put(`${name}.svg`, svgFile({ items: full, box }, { title: name, about }));
-    results.push(await proveFile({ label: `${name}.svg`, text, items: full, box, read: readSvgFile, tol, px }));
+    results.push(await checkFile({ label: `${name}.svg`, text, items: full, box, read: readSvgFile, tol, px }));
     // what a launcher shows, from the written XML alone
     const of = (layer, tint) => (f.layers[layer].length ? vectorDrawableToSvg(vectorDrawable(f.layers[layer]), { tint }) : '');
     const row = [masked(of('background') + of('foreground'), { px: 360, mask: 'squircle' }), masked(of('background') + of('foreground'), { px: 360, mask: 'circle' })];
@@ -106,15 +106,15 @@ export async function writeAndProve(f, name, dir, { px = 864, tol = null, about 
   } else {
     const box = boxOf(f), items = f.items;
     let text = put(`${name}.svg`, svgFile(f, { title: name, about }));
-    results.push(await proveFile({ label: `${name}.svg`, text, items, box, read: readSvgFile, tol, px }));
+    results.push(await checkFile({ label: `${name}.svg`, text, items, box, read: readSvgFile, tol, px }));
     if (f.inks) {
       text = put(`${name}.inline.svg`, inlineSvg(f, { ...f.inks, id: name }));
-      results.push(await proveFile({ label: `${name}.inline.svg`, text, items, box, read: (t, p) => readInline(t, p, f.inks), tol, px }));
+      results.push(await checkFile({ label: `${name}.inline.svg`, text, items, box, read: (t, p) => readInline(t, p, f.inks), tol, px }));
     }
     text = put(`${name}.xml`, vectorDrawableOf(f, { dp: box[2], about }));
-    results.push(await proveFile({ label: `${name}.xml`, text, items, box, read: readVectorDrawable, tol, px }));
+    results.push(await checkFile({ label: `${name}.xml`, text, items, box, read: readVectorDrawable, tol, px }));
   }
-  if (f.checks) results.push(proveComposition(f.checks()));
+  if (f.checks) results.push(checkComposition(f.checks()));
   return { lines: results.flatMap(r => r.lines), fail: results.flatMap(r => r.fail) };
 }
 
@@ -122,14 +122,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const args = process.argv.slice(2), opt = k => { const i = args.indexOf(`--${k}`); return i < 0 ? undefined : +args.splice(i, 2)[1]; };
   const px = opt('px') ?? 864, tol = opt('tol') ?? null;
   const [file, name, dir] = args;
-  if (!dir) { console.error('usage: node prove.mjs <module.mjs> <export> <out-dir> [--px 864] [--tol units]'); process.exit(2); }
+  if (!dir) { console.error('usage: node check.mjs <module.mjs> <export> <out-dir> [--px 864] [--tol units]'); process.exit(2); }
   const x = (await import(pathToFileURL(resolve(file)).href))[name];
   if (x === undefined) { console.error(`${file} has no export "${name}"`); process.exit(2); }
     const got = typeof x === 'function' ? x() : x;
   const f = got.background && got.foreground ? { layers: got } : got; // bare layers are an icon
-  const { lines, fail } = await writeAndProve(f, name, dir, { px, tol });
+  const { lines, fail } = await writeAndCheck(f, name, dir, { px, tol });
   await done();
   for (const l of lines) console.log(l);
-  console.log(fail.length ? `FAILED: ${fail.join('; ')}` : 'all proofs passed');
+  console.log(fail.length ? `FAILED: ${fail.join('; ')}` : 'all checks passed');
   process.exitCode = fail.length ? 1 : 0;
 }
