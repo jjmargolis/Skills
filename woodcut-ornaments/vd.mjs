@@ -1,8 +1,14 @@
 // Scene items -> Android VectorDrawable XML, and back to SVG to check what was written.
 import { pathData } from './kit.mjs';
 
-/** A square VectorDrawable of `size` dp (108 is an adaptive-icon layer). Items are the same ones the SVG writer takes. */
-export function vectorDrawable(items, { size = 108 } = {}) {
+const xmlComment = lines => ['<!--', ...lines.map(l => `    ${l}`), '-->'].join('\n');
+
+/**
+ * A square VectorDrawable of `size` dp (108 is an adaptive-icon layer). Items are the same ones
+ * the SVG writer takes. `about` is a list of lines for a leading comment: say what the file
+ * draws and where it is regenerated.
+ */
+export function vectorDrawable(items, { size = 108, about = null } = {}) {
   const one = (it, pad) => {
     if (it.items) {
       return [
@@ -12,8 +18,9 @@ export function vectorDrawable(items, { size = 108 } = {}) {
         `${pad}</group>`,
       ].join('\n');
     }
-    const a = [`android:pathData="${pathData(it.paths)}"`];
+    const a = [];
     if (it.fill) a.push(`android:fillColor="${it.fill}"`);
+    a.push(`android:pathData="${pathData(it.paths)}"`);
     if (it.rule) a.push(`android:fillType="${it.rule}"`);
     if (it.stroke) {
       // SVG and Android differ in their defaults, so the join and cap are always written
@@ -24,6 +31,7 @@ export function vectorDrawable(items, { size = 108 } = {}) {
   };
   return [
     '<?xml version="1.0" encoding="utf-8"?>',
+    ...(about ? [xmlComment(about)] : []),
     '<vector xmlns:android="http://schemas.android.com/apk/res/android"',
     `    android:width="${size}dp"`,
     `    android:height="${size}dp"`,
@@ -34,6 +42,17 @@ export function vectorDrawable(items, { size = 108 } = {}) {
     '',
   ].join('\n');
 }
+
+/** The adaptive icon that ties the three layers together (mipmap-anydpi-v26/ic_launcher.xml). */
+export const adaptiveIcon = () => [
+  '<?xml version="1.0" encoding="utf-8"?>',
+  '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">',
+  '    <background android:drawable="@drawable/ic_launcher_background"/>',
+  '    <foreground android:drawable="@drawable/ic_launcher_foreground"/>',
+  '    <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>',
+  '</adaptive-icon>',
+  '',
+].join('\n');
 
 /**
  * Read a VectorDrawable written above back into SVG markup (the inside of an <svg>), applying

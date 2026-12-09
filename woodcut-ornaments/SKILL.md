@@ -13,12 +13,13 @@ Needs Node 18 or later and Playwright's Chromium for previews. No packages to in
 |---|---|
 | `kit.mjs` | Geometry: vectors, line and arc segments, tangent arcs, the `Turtle`, exact parallel curves (`offset`, `strokeOutline`), tapered `gouge` cuts, transforms, path data |
 | `parts.mjs` | Motifs: `sunRays`, `smallSun`, `leaf`, `sprig`, `palmate`, `grapes`, `tendril`, `rinceau`, `loops`, `swell`, `lozenge` |
-| `scene.mjs` | Paths to inked items (`pen`), items to SVG (`ornamentSvg`, `inlineSvg`, `iconSvg` with launcher masks), `stats` |
-| `vd.mjs` | Items to VectorDrawable XML, and the XML back to SVG |
+| `scene.mjs` | Paths to inked items (`pen`), items to SVG (`ornamentSvg`, `inlineSvg`, `iconSvg` with launcher masks, `svgDocument`), `stats` |
+| `vd.mjs` | Items to VectorDrawable XML (`vectorDrawable`, `adaptiveIcon`), and the XML back to SVG |
+| `pathcheck.mjs` | An independent reader of written path data, to measure how far a file strays from the exact outline |
 | `render.mjs` | PNG screenshots and a pixel comparison, through Chromium |
 | `cutsheet.mjs` | Renders a sheet of coded options: `node cutsheet.mjs <sheet.mjs> <out.png>` |
 | `check-vd.mjs` | Writes an icon's Android layers and proves them against the preview: `node check-vd.mjs <module.mjs> <export> <out-dir>` |
-| `examples/woodshed/` | A complete project: a fiddle-and-bow launcher icon and a family of fleurons for a phone app |
+| `examples/woodshed/` | A complete project: a launcher icon through five rounds to its shipped files, and a family of fleurons for a phone app |
 
 Copy the folder into the working directory, write the project's own designs beside `examples/`, and import the kit from there.
 
@@ -84,6 +85,7 @@ The person answers with a code and comments ("F2, more rays, all else the same")
 - **SVG file:** `ornamentSvg(f, px)` or `iconSvg(layers, {px, mask})`.
 - **Inline SVG for a web UI:** `inlineSvg(f, {ink, paper, id})`. Ink becomes `currentColor`; cut-backs get class `cut` or `cut-line` for the stylesheet to paint in the page colour, so one drawing follows any theme. Build the ornament with two colours nothing else uses and pass the same two here.
 - **Android launcher icon:** `node check-vd.mjs my-icon.mjs myDesign out/` writes `ic_launcher_background.xml`, `ic_launcher_foreground.xml` and `ic_launcher_monochrome.xml`, reads each back, renders it under Android's defaults and compares it with the preview pixel for pixel. It exits 1 on any difference. Ship only files that report `identical to the preview`.
+- **Finish an icon as plain fills.** Once a design is picked, redraw it so every layer is filled shapes only: strings and channels become gaps in the outline, an opening becomes a subpath wound the other way (a hole under the nonzero rule), and nothing is stroked, painted over or clipped. Then the files draw the same on every Android version and the foreground's ink doubles as the themed layer. `vectorDrawable(items, {about})` and `svgDocument` write the files with a leading comment; `adaptiveIcon()` ties the layers together. Check the written files three ways, as `examples/woodshed/check-woodshed-icon.mjs` does: outlines read back with `pathcheck.mjs`, pixels against the exact geometry, and the composition (safe circle, centre line, clearances).
 
 The app receives the generated files only. The generator stays out of the app's repository; mark each output as generated and say where it is regenerated.
 
@@ -96,7 +98,8 @@ The app receives the generated files only. The generator stays out of the app's 
 5. **Ornaments in one place share one language.** Reuse the same leaf, the same spiral ratio, the same line weight across a family, so a small piece reads as a cutting of a large one.
 6. **Every mark needs a reason.** A dot or bud belongs where the structure puts one (the centre, a joint). Avoid a lone blob on a thin wavy tail.
 7. **Few points.** Prefer the design with fewer paths when two read the same at actual size; detail under two pixels at the real size is left out.
-8. **Icons stay inside the safe zone.** The figure fits the 66 dp circle of the 108 dp canvas; the background fills the canvas. The themed layer is one opaque colour: what the two-tone drawing inks becomes a hole, and a figure passing behind another is cut back by a gap.
+8. **Icons stay inside the safe zone.** The figure fits the 66 dp circle of the 108 dp canvas; the background fills the canvas, and anything meant to run off the edge runs past it. The themed layer is one opaque colour: what the two-tone drawing inks becomes a hole, and a figure passing behind another is cut back by a gap.
+9. **Centre on what the eye reads.** Centre a figure on its axis and a halo on the round it surrounds, measured from the geometry, so the bands of paper come out even. A bounding box is the wrong centre for a leaning shape.
 
 ## The worked example
 
@@ -104,10 +107,16 @@ The app receives the generated files only. The generator stays out of the app's 
 
 ```bash
 cd examples/woodshed
-node ../../cutsheet.mjs icon-sheet.mjs icon-cutsheet.png           # icon: A to F, then F1 to F3
+node ../../cutsheet.mjs icon-sheet.mjs icon-cutsheet.png           # icon: every round, A to F5
 node ../../cutsheet.mjs fleurons-sheet.mjs fleurons-cutsheet.png   # fleurons: all rounds
-node ../../check-vd.mjs icon.mjs designA out/A                     # Android layers, checked
+node ../../check-vd.mjs icon.mjs designA out/A                     # a round's Android layers, checked
+node build-woodshed-icon.mjs out/res out/woodshed-icon.svg         # the shipped icon: six files
+node check-woodshed-icon.mjs out/res out/woodshed-icon.svg         # outlines, pixels, composition
+node preview-woodshed-icon.mjs out/res out/preview.png             # what a launcher shows
 node emit-fleurons.mjs fleurons.js                                 # the app's inline-SVG module
 ```
 
-`fleurons.mjs` shows a family built from shared parts across six rounds of picks; `icon.mjs` shows the two-tone and single-colour layers and the safe-zone check; `emit-fleurons.mjs` shows the hand-off to an app. The icon source is the state after round two (bow placements F1 to F3).
+- `icon.mjs` holds every round of the icon: six attempts, three bow placements, three ray densities, then the scroll alone and centred on its neck. It shows the two-tone and single-colour layers and the safe-zone check.
+- `woodshed-icon.mjs` is the finished icon redrawn as plain fills, with its build, check and preview scripts. The build reproduces the files in the Woodshed app byte for byte.
+- `fleurons.mjs` is a family built from shared parts across six rounds of picks, and `emit-fleurons.mjs` hands the chosen six to the app.
+- `fiddle.mjs` and `bow.mjs` model the instrument in millimetres.
