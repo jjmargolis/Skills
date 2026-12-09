@@ -1,6 +1,6 @@
 // Target: Android. VectorDrawable XML for any drawing, and the adaptive launcher icon built
 // from three of them. Each writer has a reader beside it that applies Android's own defaults
-// (miter join, butt cap, nonzero fill), so prove.mjs sees what a phone will draw.
+// (miter join, butt cap, nonzero fill), so check.mjs sees what a phone will draw.
 //
 // An adaptive icon is {layers: {background, foreground, monochrome}}, item lists on the 108 dp
 // canvas, y down. A launcher shows the middle 72 dp through its mask, and only the circle of

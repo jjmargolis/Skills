@@ -24,7 +24,7 @@ export const xfItems = (M, items) => items.map(it => (it.items ? { clip: xfAll(M
 
 /**
  * Every path list in the order a writer puts it on the page: a group's clip, then its items.
- * The SVG and VectorDrawable writers both follow this order, which is what lets a proof pair
+ * The SVG and VectorDrawable writers both follow this order, which is what lets a check pair
  * each written path with the geometry it came from.
  */
 export const pathLists = items => items.flatMap(it => (it.items ? [it.clip, ...pathLists(it.items)] : [it.paths]));
