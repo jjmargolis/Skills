@@ -1,0 +1,39 @@
+// Cutsheet of the launcher icon: round one (A to F) and round two (the bow for F).
+//   node ../../cutsheet.mjs icon-sheet.mjs icon-cutsheet.png
+import * as D from './icon.mjs';
+import { iconSvg, stats } from '../../scene.mjs';
+
+const NOTE = {
+  A: 'Upright fiddle on a sun disc, bow crossed behind the neck. The rays go straight and flame by turns.',
+  B: 'The poster’s own split: sunrise in violet above, paper below with a vine leaf and grapes each side.',
+  C: 'Fiddle and bow crossed corner to corner, inked on paper, with a trio of rays above and beside.',
+  D: 'The body fills the icon, the bow lies across the strings, twelve straight rays fan out behind.',
+  E: 'Fiddle and bow inside two leafy branches, each ending in a bunch of grapes.',
+  F: 'The scroll and pegs alone, the bow across the neck, a trio of rays either side.',
+  F1: 'The frog end lies across the strings: button, frog with its eye, thumb leather and wire winding.',
+  F2: 'The tip end lies across the strings: the head with its plate, the hair running into it.',
+  F3: 'The frog end again, with the bow tucked behind the neck, so the neck and strings stay whole.',
+};
+const shadow = svg => `<span style="display:inline-block;line-height:0;filter:drop-shadow(0 3px 7px rgba(42,27,63,.28))">${svg}</span>`;
+const option = id => {
+  const d = D['design' + id](), bg = stats(d.layers.background), fg = stats(d.layers.foreground);
+  return {
+    code: d.id, name: d.name, layers: d.layers,
+    note: `${NOTE[id]} ${bg.paths + fg.paths} paths, ${bg.nodes + fg.nodes} points; reaches ${d.reach.toFixed(1)} of 33 dp.`,
+    big: shadow(iconSvg(d.layers, { px: 300 })),
+    small: [iconSvg(d.layers, { px: 84, mask: 'circle' }), iconSvg(d.layers, { px: 60 }), iconSvg(d.layers, { px: 44 })],
+  };
+};
+const one = 'ABCDEF'.split('').map(option), two = ['F1', 'F2', 'F3'].map(option);
+const shelf = (options, mask) => options.map(o => ({ code: o.code, big: iconSvg(o.layers, { px: 60, mask }) }));
+
+export default {
+  title: 'Woodshed app icon',
+  sub: 'Fiddle and bow in the poster’s two inks. Every curve is a straight line or a circular arc.',
+  groups: [
+    { title: 'Round one: six attempts', cols: 3, options: one },
+    { title: 'At launcher size', sub: 'Samsung mask on a dark wallpaper, Pixel mask on a light one.', cols: 6, ground: 'linear-gradient(135deg,#27405c,#6a4468)', options: shelf(one, 'squircle') },
+    { cols: 6, ground: 'linear-gradient(135deg,#8a7a5c,#5f7480)', options: shelf(one, 'circle') },
+    { title: 'Round two: F with the bow at the scroll’s scale', sub: 'A life-size bow is 745 mm, so only one end fits in view.', cols: 3, options: two },
+  ],
+};
