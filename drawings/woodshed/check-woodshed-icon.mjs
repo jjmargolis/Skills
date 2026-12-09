@@ -5,11 +5,11 @@
 // 3. Composition: neck on the centre line, scroll and pegs inside the safe circle, neck and
 //    straight rays running off the canvas, rays clear of the figure.
 import { woodshedIcon, layers, CENTRE, SAFE } from './woodshed-icon.mjs';
-import { readVectorDrawable } from '../../targets/android.mjs';
-import { readSvgFile } from '../../targets/svg.mjs';
-import { sample } from '../../kit.mjs';
-import { proveFile } from '../../prove.mjs';
-import { done } from '../../render.mjs';
+import { readVectorDrawable } from '../../woodcut-ornaments/targets/android.mjs';
+import { readSvgFile } from '../../woodcut-ornaments/targets/svg.mjs';
+import { sample } from '../../woodcut-ornaments/kit.mjs';
+import { proveFile } from '../../woodcut-ornaments/prove.mjs';
+import { done } from '../../woodcut-ornaments/render.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 

@@ -3,9 +3,9 @@
 // returning an ornament {items, w, h}.
 //   C centrepieces, P from the poster, T tailpieces, R rules: the first sheet, six each.
 //   V: later rounds, keyed by code (T4a-c, R5a-c, S1-3, E1-3, M1-6).
-import { v, add, polar, rad, lerp, TAU, L, arcSag, arcThrough, path, circle, polygon, polyline, Turtle, xf, xfAll, wound, mirrorX, segHeading } from '../../kit.mjs';
-import { sunRays, smallSun, leaf, sprig, grapes, tendril, palmate, rinceau, loops, swell, lozenge } from '../../parts.mjs';
-import { pen, xfItems } from '../../scene.mjs';
+import { v, add, polar, rad, lerp, TAU, L, arcSag, arcThrough, path, circle, polygon, polyline, Turtle, xf, xfAll, wound, mirrorX, segHeading } from '../../woodcut-ornaments/kit.mjs';
+import { sunRays, smallSun, leaf, sprig, grapes, tendril, palmate, rinceau, loops, swell, lozenge } from '../../woodcut-ornaments/parts.mjs';
+import { pen, xfItems } from '../../woodcut-ornaments/scene.mjs';
 import { fiddle } from './fiddle.mjs';
 import { bow } from './bow.mjs';
 

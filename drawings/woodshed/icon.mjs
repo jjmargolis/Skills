@@ -6,9 +6,9 @@
 import {
   v, add, sub, mul, unit, polar, len, dist, rad, deg, angleOf, leftOf, lerp, TAU, L, A, arcThrough, arcSag,
   path, circle, polygon, polyline, offset, strokeOutline, xf, xfPath, xfAll, wound, sample, revPath, ap, Turtle,
-} from '../../kit.mjs';
+} from '../../woodcut-ornaments/kit.mjs';
 import { fiddle } from './fiddle.mjs';
-import { sunRays, leaf, grapes, tendril, palmate } from '../../parts.mjs';
+import { sunRays, leaf, grapes, tendril, palmate } from '../../woodcut-ornaments/parts.mjs';
 import { bow, bowLife } from './bow.mjs';
 
 // The poster's two inks.

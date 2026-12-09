@@ -1,7 +1,7 @@
 // Cutsheet of the fleurons: the first sheet (four groups of six) and the later rounds.
-//   node ../../cutsheet.mjs fleurons-sheet.mjs fleurons-cutsheet.png
+//   node ../../woodcut-ornaments/cutsheet.mjs fleurons-sheet.mjs fleurons-cutsheet.png
 import { build, NAMES } from './fleurons.mjs';
-import { drawingSvg } from '../../scene.mjs';
+import { drawingSvg } from '../../woodcut-ornaments/scene.mjs';
 
 const INK = '#2A241C', PAPER = '#EAE2D0';
 const S = build(INK, PAPER);

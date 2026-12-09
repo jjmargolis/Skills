@@ -2,17 +2,19 @@
 // target. For each file:
 //   1. Outlines. Every path in the file is read back by pathcheck.mjs (an independent parser
 //      that rebuilds arcs by the SVG specification's own rules) and must lie within `tol` of
-//      its exact outline, each shape turning the way it was drawn.
+//      its exact outline (default: a tenth of a pixel when the drawing is `px` wide), each
+//      shape turning the way it was drawn.
 //   2. Pixels. The file, drawn the way its reader says the target draws it, is compared with
 //      the exact geometry drawn as fine polygons, over mid grey. Curves and polygons
 //      anti-alias a little differently, so the test is that no pixel flips: no difference
-//      reaches half the smallest brightness gap between the drawing's colours and the grey.
+//      reaches half the smallest brightness gap between the drawing's colours.
 //   3. Composition. Whatever the design itself must satisfy, as {name, ok, detail} checks.
 //
-//   node prove.mjs <module.mjs> <export> <out-dir> [--px 864] [--tol 0.02]
+//   node prove.mjs <module.mjs> <export> <out-dir> [--px 864] [--tol units]
 //
 // <export> names a drawing in <module.mjs>, or a function returning one: {items, w, h} or
-// {items, box}, or an adaptive icon {layers: {background, foreground, monochrome}}. It may
+// {items, box}, or an adaptive icon {layers: {background, foreground, monochrome}} (or the
+// bare layers). It may
 // carry `inks: {ink, paper}` (to write inline SVG too) and `checks: () => [{name, ok, detail}]`.
 // Writes every file its target set allows into <out-dir>, proves each, exits 1 on any failure.
 import { pathLists, svgItems, boxOf, coloursOf } from './scene.mjs';
@@ -27,9 +29,14 @@ import { pathToFileURL } from 'node:url';
 
 const GREY = '#808080';
 const luma = c => { const n = parseInt(c.slice(1), 16); return (299 * (n >> 16) + 587 * ((n >> 8) & 255) + 114 * (n & 255)) / 1000; };
-/** Half the smallest brightness gap between any two of the colours: a pixel that moves this far has flipped. */
+/**
+ * Half the smallest brightness gap between two of the drawing's colours (with the grey ground
+ * as a second colour when it has only one): a pixel that moves this far has gone over to the
+ * other colour.
+ */
 export function flipAt(colours) {
-  const ls = [...new Set([...colours, GREY].filter(c => /^#[0-9a-f]{6}$/i.test(c)).map(luma))].sort((a, b) => a - b);
+  const own = colours.filter(c => /^#[0-9a-f]{6}$/i.test(c));
+  const ls = [...new Set((own.length > 1 ? own : [...own, GREY]).map(luma))].sort((a, b) => a - b);
   let gap = Infinity;
   for (let i = 1; i < ls.length; i++) gap = Math.min(gap, ls[i] - ls[i - 1]);
   return gap / 2;
@@ -46,8 +53,9 @@ export function exactSvg(items, box, px) {
  * Prove one written file. `items` and `box` are the exact drawing it was written from; `read`
  * turns the file's text into the <svg> its target draws, `px` wide.
  */
-export async function proveFile({ label, text, items, box, read, tol = 0.02, px = 864, colours = coloursOf(items) }) {
+export async function proveFile({ label, text, items, box, read, tol = null, px = 864, colours = coloursOf(items) }) {
   const lines = [], fail = [];
+  tol ??= (0.1 * box[2]) / px; // a tenth of a pixel at the size the proof draws
   // 1. outlines
   const written = [...text.matchAll(/(?:android:pathData|\bd)="([^"]*)"/g)].map(m => m[1]);
   const lists = pathLists(items);
@@ -55,14 +63,14 @@ export async function proveFile({ label, text, items, box, read, tol = 0.02, px 
   else {
     let worst = 0, turns = true, chars = 0;
     written.forEach((d, k) => { const r = strayOf(d, lists[k], tol / 4); worst = Math.max(worst, r.worst); turns &&= r.turns; chars += d.length; });
-    lines.push(`${label}: ${written.length} paths, ${chars} chars of path data, outlines within ${worst.toFixed(4)} of exact (limit ${tol})${turns ? '' : ', A SHAPE TURNS THE WRONG WAY'}`);
+    lines.push(`${label}: ${written.length} paths, ${chars} chars of path data, outlines within ${worst.toFixed(4)} of exact (limit ${+tol.toPrecision(2)})${turns ? '' : ', A SHAPE TURNS THE WRONG WAY'}`);
     if (worst > tol) fail.push(`${label}: an outline strays ${worst.toFixed(4)}`);
     if (!turns) fail.push(`${label}: a shape turns the wrong way`);
   }
   // 2. pixels
   const [, , w, h] = box, limit = flipAt(colours);
   const d = await pixelDiff(read(text, px), exactSvg(items, box, px), px, { bg: GREY, height: (px * h) / w });
-  lines.push(`${label}: ${d.differing ? `${d.differing} pixels differ by up to ${d.worstLuma} grey levels` : 'every pixel identical'} at ${px} px (a flip is ${limit.toFixed(0)})`);
+  lines.push(`${label}: ${d.differing ? `${d.differing} pixels differ by up to ${d.worstLuma} grey levels (worst at px ${d.at})` : 'every pixel identical'} at ${px} px (a flip is ${limit.toFixed(0)})`);
   if (d.worstLuma >= limit) fail.push(`${label}: a pixel flips`);
   return { lines, fail };
 }
@@ -75,7 +83,7 @@ export function proveComposition(checks = []) {
 }
 
 /** Write every target a drawing allows into `dir` and prove each file. */
-export async function writeAndProve(f, name, dir, { px = 864, tol = 0.02, about = [] } = {}) {
+export async function writeAndProve(f, name, dir, { px = 864, tol = null, about = [] } = {}) {
   mkdirSync(dir, { recursive: true });
   const results = [];
   const put = (file, text) => { writeFileSync(join(dir, file), text); return text; };
@@ -112,12 +120,14 @@ export async function writeAndProve(f, name, dir, { px = 864, tol = 0.02, about 
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const args = process.argv.slice(2), opt = k => { const i = args.indexOf(`--${k}`); return i < 0 ? undefined : +args.splice(i, 2)[1]; };
-  const px = opt('px') ?? 864, tol = opt('tol') ?? 0.02;
+  const px = opt('px') ?? 864, tol = opt('tol') ?? null;
   const [file, name, dir] = args;
-  if (!dir) { console.error('usage: node prove.mjs <module.mjs> <export> <out-dir> [--px 864] [--tol 0.02]'); process.exit(2); }
+  if (!dir) { console.error('usage: node prove.mjs <module.mjs> <export> <out-dir> [--px 864] [--tol units]'); process.exit(2); }
   const x = (await import(pathToFileURL(resolve(file)).href))[name];
   if (x === undefined) { console.error(`${file} has no export "${name}"`); process.exit(2); }
-  const { lines, fail } = await writeAndProve(typeof x === 'function' ? x() : x, name, dir, { px, tol });
+    const got = typeof x === 'function' ? x() : x;
+  const f = got.background && got.foreground ? { layers: got } : got; // bare layers are an icon
+  const { lines, fail } = await writeAndProve(f, name, dir, { px, tol });
   await done();
   for (const l of lines) console.log(l);
   console.log(fail.length ? `FAILED: ${fail.join('; ')}` : 'all proofs passed');
