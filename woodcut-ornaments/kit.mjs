@@ -244,15 +244,21 @@ export function pathData(paths) {
     if (!p.segs.length) continue;
     const s0 = segStart(p.segs[0]);
     d += `M${fmt(s0.x)},${fmt(s0.y)}`;
-    for (const s of p.segs) {
-      if (s.k === 'L') { d += `L${fmt(s.p1.x)},${fmt(s.p1.y)}`; continue; }
-      // an arc of more than ~3/4 turn is split so rounding cannot flip it
-      const parts = Math.abs(s.da) > 4.5 ? 2 : 1;
+    p.segs.forEach((s, i) => {
+      if (s.k === 'L') {
+        // Z draws a closing line home, so one written out as well would only repeat it
+        const home = p.closed && i === p.segs.length - 1 && dist(s.p1, s0) < 1e-9;
+        if (!home) d += `L${fmt(s.p1.x)},${fmt(s.p1.y)}`;
+        return;
+      }
+      // an arc of about a half turn or more is written in two, so that rounded end points
+      // can neither flip it to the other side nor fall further apart than its diameter
+      const parts = Math.abs(s.da) > 3 ? 2 : 1;
       for (let i = 0; i < parts; i++) {
         const da = s.da / parts, e = add(s.c, polar(s.r, s.a0 + da * (i + 1)));
         d += `A${fmt(s.r)},${fmt(s.r)} 0 ${Math.abs(da) > Math.PI ? 1 : 0},${da > 0 ? 1 : 0} ${fmt(e.x)},${fmt(e.y)}`;
       }
-    }
+    });
     if (p.closed) d += 'Z';
   }
   return d;
@@ -283,5 +289,10 @@ export function gouge(start, heading, arcs, h) {
     return t;
   };
   const l = edge(1), r = edge(-1);
-  return { outline: path([...l.segs, L(l.p, r.p), ...r.segs.map(revSeg).reverse(), L(segStart(r.segs[0]), segStart(l.segs[0]))], true), end: mid.p, endHeading: mid.h };
+  return {
+    outline: path([...l.segs, L(l.p, r.p), ...r.segs.map(revSeg).reverse(), L(segStart(r.segs[0]), segStart(l.segs[0]))], true),
+    end: mid.p, endHeading: mid.h,
+    // the two edges on their own, each walked from the far end back to the start
+    left: l.segs, right: r.segs,
+  };
 }

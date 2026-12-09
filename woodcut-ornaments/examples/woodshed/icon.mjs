@@ -1,6 +1,8 @@
-// Woodshed's launcher icon: six attempts (A to F) and three bow placements for F (F1 to F3).
-// Each design returns {id, name, layers, reach}; reach is how far the figure gets from the
-// canvas centre, to hold against the 33 dp safe radius.
+// Woodshed's launcher icon, every round of it: six attempts (A to F), three bow placements for
+// F (F1 to F3), three ray densities for F2 (F2a to F2c), then the scroll alone (F4) and centred
+// on its neck (F5). Each design returns {id, name, layers, reach}; reach is how far the figure
+// gets from the canvas centre, to hold against the 33 dp safe radius. The finished icon, F5
+// redrawn as plain filled shapes, is woodshed-icon.mjs.
 import {
   v, add, sub, mul, unit, polar, len, dist, rad, deg, angleOf, leftOf, lerp, TAU, L, A, arcThrough, arcSag,
   path, circle, polygon, polyline, offset, strokeOutline, xf, xfPath, xfAll, wound, sample, revPath, ap, Turtle,
@@ -254,19 +256,28 @@ export function designE() {
 
 // ---- F: fiddlehead — the scroll in close-up ------------------------------------------------
 /** The scroll, pegs and neck with their crown of rays; the bow is added by each variant. */
-function fiddlehead() {
+function fiddlehead(rays = {}, dy = 0, dx = 0) {
   const F = fiddle({ scrollTurns: 9, scrollQ: 0.8, carveW: 7.5, neckW1: 28, neckW0: 34, lean: rad(9) });
   const P = F.P, s = 0.41;
-  const M = xf.compose(xf.scale(s), xf.flipY(), xf.move(55.2, 21.2 + F.top * s));
+  const M = xf.compose(xf.scale(s), xf.flipY(), xf.move(55.2 + dx, 21.2 + dy + F.top * s));
   const T = ps => xfAll(M, ps);
   const solids = T([F.head, ...F.pegs]).map(p => wound(p));
   const eye = ap(M, v(-6.5, F.throat.y + 22));
   const strings = F.strings.map(st => polyline([st.nut, lerp(st.nut, st.bridge, 0.5)]));
   const nut = polygon([v(-P.neckW1 / 2, F.nutY - 2), v(P.neckW1 / 2, F.nutY - 2), v(P.neckW1 / 2, F.nutY + 2), v(-P.neckW1 / 2, F.nutY + 2)]);
+  // Rays round the scroll's eye. `keep(side, elev)` chooses them: side is 'L' or 'R' of the
+  // eye, elev the ray's angle above the horizontal in degrees (negative: pointing down).
+  const R = { n: 16, r0: 17.5, wavyLen: 11, wavy: 0.6, wave: 0.42, straight: 0.28, keep: (side, elev) => Math.abs(elev) < 30, ...rays };
+  const { keep, ...shape } = R;
   const background = [
     ground(TAN),
-    // a trio of rays either side of the scroll
-    { paths: sunRays({ c: eye, n: 16, r0: 17.5, wavyLen: 11, wavy: 0.6, wave: 0.42, straight: 0.28 }).filter((_, k) => (k >= 3 && k <= 5) || (k >= 11 && k <= 13)), fill: VIOLET },
+    {
+      paths: sunRays({ c: add(eye, R.nudge ?? v(0, 0)), ...(({ nudge, ...r }) => r)(shape) }).filter((_, k) => {
+        const th = -90 + (k * 360) / R.n, up = -Math.sin(rad(th)), across = Math.cos(rad(th));
+        return keep(across >= 0 ? 'R' : 'L', (Math.atan2(up, Math.abs(across)) * 180) / Math.PI);
+      }),
+      fill: VIOLET,
+    },
   ];
   const head = [
     { paths: solids, stroke: TAN, sw: 2.2, join: 'round' },
@@ -274,7 +285,7 @@ function fiddlehead() {
     { paths: T([F.carve, F.slot, nut]), fill: TAN },
     { paths: T(strings), stroke: TAN, sw: 0.32, cap: 'butt' },
   ];
-  return { F, M, s, background, head, solids };
+  return { F, M, s, background, head, solids, eye, nutAt: ap(M, v(0, F.nutY)) };
 }
 
 export function designF() {
@@ -299,8 +310,8 @@ function lifeBow(f, { k = 0.85, ang, anchor, at, hair = 1, halo = 1.0, mark = 0.
   return { B, M, ends: xfAll(M, B.ends), ...bowItems(B, M, { ink: TAN, paper: VIOLET, halo, mark }) };
 }
 /** One bow placement beside the fiddlehead: lifeBow's options, plus `behind` the neck or in front. */
-export function designFx({ id = 'Fx', name = '', behind = false, ...place }) {
-  const f = fiddlehead(), bw = lifeBow(f, place);
+export function designFx({ id = 'Fx', name = '', behind = false, rays, ...place }) {
+  const f = fiddlehead(rays), bw = lifeBow(f, place);
   return {
     id, name,
     layers: { background: f.background, foreground: behind ? [...bw.items, ...f.head] : [...f.head, ...bw.items], monochrome: [] },
@@ -316,5 +327,34 @@ export const designF2 = (o = {}) => designFx({ id: 'F2', name: 'Tip', end: 'tip'
 // F3: the frog end again, the bow tucked behind the neck. The winding would only peep out
 // from behind the neck, so it is left off.
 export const designF3 = (o = {}) => designFx({ id: 'F3', name: 'Tucked behind', end: 'frog', cut: 330, winding: false, hairW: 3, ang: rad(145), anchor: v(17, 0), at: v(80, 54), hair: -1, behind: true, ...o });
+
+// F2 with a fuller sun: n rays round the scroll's eye, the whole upper half and one ray below
+// the horizontal on each side. Flames are cut fatter and shorter as the rays get closer.
+const crown = (n, straight, wavy, wavyLen) => ({ n, straight, wavy, wavyLen, keep: (side, elev) => elev > (-1.1 * 360) / n });
+export const designF2a = (o = {}) => designF2({ id: 'F2a', name: 'Bold', rays: crown(24, 0.36, 0.8, 11), ...o });
+export const designF2b = (o = {}) => designF2({ id: 'F2b', name: 'Full', rays: crown(32, 0.4, 0.85, 10), ...o });
+export const designF2c = (o = {}) => designF2({ id: 'F2c', name: 'Dense', rays: crown(40, 0.42, 0.9, 9), ...o });
+
+// F4: the scroll alone in its sun. F2b's ray spacing, no bow, the head moved down and right
+// so the sun's centre lands on (54, 52), the middle of the canvas and a touch above. The
+// rays keep to the upper half, ending in a level ray each side, and are centred on the
+// volute's round, not its eye, so the band of paper between scroll and rays is even: the
+// round's centre is 2.17 left of the eye and 2.21 below it.
+const SUN = { n: 32, straight: 0.4, wavy: 0.85, wavyLen: 10, r0: 17, nudge: v(-2.17, 2.21), keep: (side, elev) => elev > -1 };
+export function designF4({ id = 'F4', name = 'Scroll in splendour', dy = 18.64, dx = 3.63, rays = SUN } = {}) {
+  const f = fiddlehead(rays, dy, dx);
+  // what has to stay inside the safe circle: the pegs, and the head down to the nut
+  const above = sample(f.solids[0]).filter(p => p.y <= f.nutAt.y + 1e-6).map(p => dist(p, C));
+  return {
+    id, name, eye: f.eye, nutAt: f.nutAt,
+    layers: { background: f.background, foreground: f.head, monochrome: [] },
+    reach: Math.max(reach(f.solids.slice(1)), ...above),
+  };
+}
+
+// F5: F4 centred on the neck. The neck's axis runs down the canvas centre line (x = 54), so
+// the scroll and its sun sit 4.83 to the left of it: the volute's round is that far off the
+// neck's axis, because the head leans that way.
+export const designF5 = (o = {}) => designF4({ id: 'F5', name: 'Centred on the neck', dx: -1.2, ...o });
 
 export const ALL = [designA, designB, designC, designD, designE, designF];

@@ -38,6 +38,22 @@ export const stats = items => items.reduce((acc, it) => {
   return acc;
 }, { paths: 0, nodes: 0 });
 
+/**
+ * A finished drawing of plain fills as one standalone SVG file on a square canvas, with a
+ * title and a leading comment (`about`, a list of lines).
+ */
+export function svgDocument(items, { title, about, size = 108 }) {
+  for (const it of items) if (it.stroke || it.items || it.rule || !it.fill) throw new Error('svgDocument takes plain filled paths only');
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" width="${size * 4}" height="${size * 4}">`,
+    `  <title>${title}</title>`,
+    `  ${['<!--', ...about.map(l => `    ${l}`), '-->'].join('\n  ')}`,
+    ...items.map(it => `  <path fill="${it.fill}" d="${pathData(it.paths)}"/>`),
+    '</svg>',
+    '',
+  ].join('\n');
+}
+
 // ---- ornaments --------------------------------------------------------------------------
 /** An ornament as an <svg> `px` wide, in the colours it was built with. */
 export function ornamentSvg(f, px, attrs = '') {
