@@ -15,6 +15,7 @@ Claude skills, one folder each. The copy saved in the Claude account is the one 
 | [political-spectrum-heatmap](political-spectrum-heatmap/) | Sourced chart of where voter guides agree and disagree on a ballot |
 | [reading-packet](reading-packet/) | One PDF of excerpts from many sources, each sized to a time budget, with divider pages, source-page stamps and bookmarks |
 | [voronoi-treemap](voronoi-treemap/) | Circular Voronoi treemap of a 2- or 3-level dataset: a disc of cells sized by value, grouped by colour and rim arcs |
+| [woodcut-ornaments](woodcut-ornaments/) | Vector ornaments and app icons in a two-ink woodcut style, drawn from lines and arcs: a cutsheet of coded options to pick from, then SVG, inline SVG or Android VectorDrawable |
 
 `bpmn/spec.md` is distilled from the OMG BPMN 2.0.2 specification, available from [omg.org/spec/BPMN/2.0.2](https://www.omg.org/spec/BPMN/2.0.2/).
 
