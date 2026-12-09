@@ -98,8 +98,12 @@ export function fHole(P) {
   return { stem, outline: strokeOutline(stem, P.fW), eyes: [eye(top, P.eyeUp), eye(bottom, P.eyeDown)] };
 }
 
-/** Neck, pegbox and scroll. The scroll is a volute of quarter arcs whose radii shrink by q. */
-export function head(P) {
+/**
+ * The head's construction lines: the back of the pegbox, the volute of quarter arcs whose
+ * radii shrink by q, the throat where the volute comes back to the pegbox, and the channel
+ * gouged between the turns.
+ */
+function headLines(P) {
   const yN = P.H + P.neckLen, x0 = P.neckW0 / 2, x1 = P.neckW1 / 2, y0 = P.H - 22;
   // right edge: neck, then the back of the pegbox leaning out, then the volute
   const t = new Turtle(v(x1, yN), Math.PI / 2 - P.lean);
@@ -121,26 +125,109 @@ export function head(P) {
   }
   if (!throat) throw new Error('the volute never returns to the pegbox');
   const sThroat = t.segs[ti];
-  const outer = [...t.segs.slice(0, ti), A(sThroat.c, sThroat.r, sThroat.a0, sThroat.da * tt)];
-  const silhouette = path([
-    L(v(-x0, y0), v(-x1, yN)), L(v(-x1, yN), throat),
-    ...outer.map(revSeg).reverse(),
-    L(v(x1, yN), v(x0, y0)), L(v(x0, y0), v(-x0, y0)),
-  ], true);
   // the channel cut between the turns: the same volute carried on inward from the throat
   // (it starts a little outside the throat so its mouth opens cleanly onto the background)
   const lead = (P.carveW * 0.9) / sThroat.r, aStart = sThroat.a0 + sThroat.da * tt - lead;
   const rest = [{ r: sThroat.r, turn: sThroat.da * (1 - tt) + lead }, ...t.segs.slice(ti + 1).map(s => ({ r: s.r, turn: s.da }))];
   const n = rest.length, hw = P.carveW / 2;
   const widths = rest.map((_, i) => (i === 0 ? hw : hw * (1 - (i - 1) / (n - 1)))).concat(0);
-  const carve = gouge(add(sThroat.c, polar(sThroat.r, aStart)), aStart + Math.PI / 2, rest, widths).outline;
-  const top = Math.max(...sample(silhouette).map(p => p.y));
+  const mouth = add(sThroat.c, polar(sThroat.r, aStart));
+  const channel = gouge(mouth, aStart + Math.PI / 2, rest, widths);
   const slotW = P.neckW1 * 0.36, slot = path([
     L(v(-slotW / 2, yN + 5), v(-slotW / 2 * 0.8, throat.y - 7)),
     arcSag(v(-slotW / 2 * 0.8, throat.y - 7), v(slotW / 2 * 0.8, throat.y - 7), -slotW * 0.4),
     L(v(slotW / 2 * 0.8, throat.y - 7), v(slotW / 2, yN + 5)), L(v(slotW / 2, yN + 5), v(-slotW / 2, yN + 5)),
   ], true);
-  return { silhouette, carve, slot, nutY: yN, top, throat };
+  return { yN, x0, x1, y0, segs: t.segs, spiralFrom, throat, ti, tt, sThroat, aStart, mouth, hw, channel, slot };
+}
+
+/** Neck, pegbox and scroll as a filled silhouette, with the channel and the slot to paint over it. */
+export function head(P) {
+  const { yN, x0, x1, y0, segs, throat, ti, tt, sThroat, channel, slot } = headLines(P);
+  const outer = [...segs.slice(0, ti), A(sThroat.c, sThroat.r, sThroat.a0, sThroat.da * tt)];
+  const silhouette = path([
+    L(v(-x0, y0), v(-x1, yN)), L(v(-x1, yN), throat),
+    ...outer.map(revSeg).reverse(),
+    L(v(x1, yN), v(x0, y0)), L(v(x0, y0), v(-x0, y0)),
+  ], true);
+  const top = Math.max(...sample(silhouette).map(p => p.y));
+  return { silhouette, carve: channel.outline, slot, nutY: yN, top, throat };
+}
+
+/**
+ * The same head as ink with real openings, so it needs nothing painted over it and no clip:
+ *  - `scroll`: pegbox and volute in one outline. The channel is an inlet of that outline: up
+ *    the pegbox's left wall to where the channel's outer edge crosses it, in along that edge
+ *    to the channel's point, back out along its inner edge, across the mouth to the volute's
+ *    rim, and home round the rim and down the pegbox's back.
+ *  - `slot`: the pegbox opening, a hole (wind it against `scroll`).
+ *  - `neck`: five strips, the paper between them being the four strings.
+ * The nut is the gap of `nutGap` between scroll and neck. `stringW` is the width of a string
+ * gap and `neckDrawn` how far below the nut the neck is drawn.
+ */
+export function headInk(P, { nutGap = 4, stringW = 0.78, neckDrawn = 90 } = {}) {
+  const { yN, x0, x1, y0, segs, spiralFrom, throat, ti, tt, sThroat, channel, slot } = headLines(P);
+  const g = nutGap / 2, c = sThroat.c, r = sThroat.r;
+  // The channel's outer edge leaves the mouth outside the pegbox and crosses its left wall
+  // at W, below the throat. Its two edges are tangent chains of their own (see `gouge`), and
+  // the mouth's cap runs through the centreline's start, which lies on the volute's rim.
+  const outerEdge = channel.left.map(revSeg).reverse(), innerEdge = channel.right; // mouth -> point, point -> mouth
+  const first = outerEdge[0];
+  let W = null, aW = 0;
+  for (const u of lineCircleT(v(-x1, 0), v(0, 1), first.c, first.r)) {
+    let a = angleOf(sub(v(-x1, u), first.c)) - first.a0;
+    while (a < 0) a += TAU;
+    if (a > 0 && a < first.da) { W = v(-x1, u); aW = a; }
+  }
+  if (!W) throw new Error('the channel misses the pegbox wall');
+  if (!(W.y < throat.y && W.y > yN + g)) throw new Error('the channel mouth is off the pegbox wall');
+  // The mouth's cap runs from the inner edge's end out across the volute's rim; S is where it
+  // crosses the rim, and the rim is kept from there back.
+  const CI = segEnd(innerEdge[innerEdge.length - 1]), CO = segStart(first);
+  const rimAll = [...segs.slice(spiralFrom, ti), A(c, r, sThroat.a0, sThroat.da * tt)]; // volute start -> throat
+  let S = null, si = -1, sf = 0;
+  for (let i = rimAll.length - 1; i >= 0 && !S; i--) {
+    const arc = rimAll[i];
+    for (const u of lineCircleT(CI, sub(CO, CI), arc.c, arc.r)) {
+      const q = lerp(CI, CO, u);
+      let a = angleOf(sub(q, arc.c)) - arc.a0;
+      while (a < -1e-12) a += TAU;
+      if (u > 0 && u < 1 && a <= arc.da + 1e-12 && !S) { S = q; si = i; sf = a / arc.da; }
+    }
+  }
+  if (!S) throw new Error('the mouth cap misses the rim');
+  // the back of the pegbox, cut level with the top of the nut
+  const back = segs[0], uB = (yN + g - back.c.y) / back.r;
+  const aB = Math.asin(uB), BR = add(back.c, polar(back.r, aB));
+  if (Math.abs(BR.y - (yN + g)) > 1e-6 || !(aB > back.a0 && aB < back.a0 + back.da)) throw new Error('the nut does not cut the back of the pegbox');
+  const rim = [...rimAll.slice(0, si), A(rimAll[si].c, rimAll[si].r, rimAll[si].a0, rimAll[si].da * sf)]; // the volute's rim as far as the mouth
+  const scroll = path([
+    L(v(-x1, yN + g), W),
+    A(first.c, first.r, first.a0 + aW, first.da - aW), ...outerEdge.slice(1),
+    ...innerEdge,
+    L(CI, S),
+    ...rim.map(revSeg).reverse(),
+    A(back.c, back.r, back.a0 + back.da, aB - (back.a0 + back.da)),
+    L(BR, v(-x1, yN + g)),
+  ], true);
+  // Neck: its edges flare from x1 at the nut to x0 at the body. A string runs straight from
+  // the nut to the bridge; its gap is the band of width stringW about that line.
+  const yT = yN - g, yB = yN - neckDrawn, yBridge = P.bridgeY;
+  const edgeAt = (side, y) => side * (x1 + ((x0 - x1) * (yN - y)) / (yN - y0));
+  const stringAt = (i, off, y) => {
+    const xn = (i - 1.5) * 5.2, xb = (i - 1.5) * 10.5, slope = (xb - xn) / (yBridge - yN);
+    // the line offset sideways by `off`, measured square to the string
+    return xn + slope * (y - yN) + off * Math.hypot(1, slope);
+  };
+  const lines = [y => edgeAt(-1, y)];
+  for (let i = 0; i < 4; i++) lines.push(y => stringAt(i, -stringW / 2, y), y => stringAt(i, stringW / 2, y));
+  lines.push(y => edgeAt(1, y));
+  const neck = [];
+  for (let k = 0; k < lines.length; k += 2) {
+    const l = lines[k], rr = lines[k + 1];
+    neck.push(polygon([v(l(yT), yT), v(l(yB), yB), v(rr(yB), yB), v(rr(yT), yT)]));
+  }
+  return { scroll, slot, neck, nutY: yN, throat, W, mouth: S, volute: { start: segEnd(back), R: P.scrollR, q: P.scrollQ } };
 }
 
 /** Four pegs, two a side: a shaft and a round head. */
@@ -186,6 +273,7 @@ export function fiddle(over = {}) {
   return {
     P, body: body.outline, waistAt: body.waistAt,
     head: h.silhouette, carve: h.carve, slot: h.slot, nutY: h.nutY, top: h.top, throat: h.throat,
+    ink: o => headInk(P, o),
     longNeck: polygon([v(-P.neckW0 / 2, P.H - 22), v(P.neckW0 / 2, P.H - 22), v(P.neckW0 / 2 - 6, P.H + 400), v(-P.neckW0 / 2 + 6, P.H + 400)]),
     pegs: pegs(P),
     fHoles: [f.outline, ...f.eyes, mirror(f.outline), ...f.eyes.map(mirror)],
