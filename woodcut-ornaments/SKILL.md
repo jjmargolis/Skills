@@ -13,6 +13,8 @@ Needs Node 18 or later and Playwright's Chromium for previews. No packages to in
 |---|---|
 | `DRAWING.md` | How to draw with the kit, and the rules every drawing keeps. Read it before drawing |
 | `kit.mjs` | Geometry: vectors, line and arc segments, tangent arcs, biarcs, the `Turtle`, exact parallel curves (`offset`, `strokeOutline`), tapered `gouge` cuts, transforms, path data |
+| `tone.mjs` | Tone as line: `shade` a plane, `member` a band, from guides (`rule`, `follow`) and tone functions (`flat`, `ramp`, `glow`, `crossed`) |
+| `values.mjs` | Measures a reference photo's tones, region by region, and how close a drawing's tones come to them |
 | `parts.mjs` | Motifs: `sunRays`, `smallSun`, `leaf`, `sprig`, `palmate`, `grapes`, `tendril`, `rinceau`, `loops`, `swell`, `lozenge` |
 | `scene.mjs` | Paths to inked items (`pen`), items to SVG markup, the drawing model, `stats` |
 | `targets/svg.mjs` | `svgFile` (a standalone file) and `inlineSvg` (themed by the page's CSS), each with its reader |
@@ -32,6 +34,7 @@ Settle the brief from what was given, asking only for what is missing:
 
 - **The subject**, from a photo or a description. Say what you take it to be in one line. Look up its real construction and measurements (spans, heights, counts, proportions) and cite them; mark anything from memory as such. A drawing built from the real numbers reads as the real thing.
 - **The reference, read closely.** What the photo or source actually shows: the angle, the light (night, sodium lamps, backlight), what is in front and behind, what is cropped, the textures (rivets, rust, lattice), the details that make it this place and not another.
+- **Its values.** For a photo, run `node values.mjs photo.png` and say in a line or two where the darks, middles and lights lie and where the light comes from. Every run draws to these values (DRAWING.md, Tone and shading).
 - **The intent.** The mood (heavy, soaring, quiet, nocturnal), what the piece should make a viewer feel or notice, and its inspiration (a print tradition, an artist, a poster, the person's own reason for choosing the subject). Ask if it isn't given; it decides more than the geometry does.
 - **The view**: elevation, plan, three-quarter, or the photo's own angle.
 - **Two colours**, one ink and one paper, sampled from the reference or chosen with the person.
@@ -46,7 +49,7 @@ Fork here: after the brief, before any geometric choice. Six runs of one brief g
 
 Start six subagents in parallel (the Agent tool), each with the same instructions and none able to see the others:
 
-> Read `brief.md`, `DRAWING.md`, `kit.mjs` and `scene.mjs`. Draw the subject from first principles: work out its construction and write it as geometry in real units, then place it with one transform. Read `parts.mjs` only if the brief's style calls for one of its motifs (`sunRays`, `smallSun`, `leaf`, `sprig`, `palmate`, `grapes`, `tendril`, `rinceau`, `loops`, `swell`, `lozenge`). Write `panel-N.mjs` exporting `draw(ink, paper)` that returns a drawing, with `inks` set. Run `node check.mjs panel-N.mjs draw out/N` and fix anything that fails. Reply with one line on what your take is and its `stats`.
+> Read `brief.md`, `DRAWING.md`, `kit.mjs` and `scene.mjs`. Draw the subject from first principles: work out its construction and write it as geometry in real units, then place it with one transform. Read `tone.mjs` and `values.mjs` when drawing from a photo or when the brief asks for tone or shading. Read `parts.mjs` only if the brief's style calls for one of its motifs (`sunRays`, `smallSun`, `leaf`, `sprig`, `palmate`, `grapes`, `tendril`, `rinceau`, `loops`, `swell`, `lozenge`). Write `panel-N.mjs` exporting `draw(ink, paper)` that returns a drawing, with `inks` set. Run `node check.mjs panel-N.mjs draw out/N` and fix anything that fails. Reply with one line on what your take is, its `stats`, and, from a photo, its mean tone error from `values.mjs`.
 
 Each run reads about 29 KB (brief, `DRAWING.md`, `kit.mjs`, `scene.mjs`) before it draws, so six runs cost about six times the tokens of one drawing; say so if the person asks. The brief carries the researched facts, so no run repeats the research. Where the session cannot start subagents, draw the six one after another, each finished before looking at the others, and tell the person they are not fully independent.
 
