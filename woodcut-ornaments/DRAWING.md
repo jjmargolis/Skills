@@ -36,3 +36,20 @@ Items paint in order. `fill` and `line` lay ink; `cut`, and `line` in the paper 
 6. **Pieces in one place share one language.** Same line weight, same spiral ratio, same cut, so a small piece reads as a cutting of a large one.
 7. **Decoration keeps clear of what is used.** In a UI an ornament is `pointer-events: none` and `aria-hidden="true"`, sits where nothing is tapped, and is hidden, never squeezed, when its room is smaller than its minimum.
 8. **Launcher icons stay inside the safe zone**: the figure fits the 66 dp circle of the 108 dp canvas (`ADAPTIVE.safe`), the background fills the canvas, and the themed layer is one opaque colour.
+
+## Tone and shading
+
+A woodcut has two inks, so grey is made of lines: lines `spacing` apart and `t * spacing` wide read as tone `t` (0 paper, 1 ink). `tone.mjs` draws that exactly; `values.mjs` measures what tone each part of a reference has and what the drawing reads as there.
+
+1. **Name the planes.** Before drawing, split the reference into the few planes the light falls on differently (sky, the underside of a deck, a lit wall, a tower's lit and shaded faces) and give the drawing `regions: {name: [paths]}`. Run `node values.mjs photo.png panel.mjs draw` on the empty drawing: it prints each region's ground tone and its falloff, two points and their tones, ready for `ramp`.
+2. **Grounds first.** Lay each plane with `shade(region, ramp(...), {angle, spacing, ink, paper})`, back to front. The ground is the region's median, not its mean, because its highlights and darks are drawn next, as members.
+3. **Members on top.** A chord, post or pipe is `member(centre, w, from, to, {ink, paper})`: a band whose lines run along it and darken across it, light on the side the light comes from. Curved members shade with lines that bend with them (`follow`); this is what makes steel read as round or flat.
+4. **Check.** Run `values.mjs` on the finished drawing. It prints each region's drawn tone beside the photo's, a grid of where the drawing is too dark (+) or too light (-), and the mean error. Aim under 0.10.
+
+Rules for tone:
+
+- **Lines must read as lines at the real size**: grounds at least 3 px apart there, members at least 1.5 px. Finer, they print as a flat grey screen and the woodcut look goes.
+- **Planes are told apart by direction.** Two neighbours of near tone take hatching at least 30° apart, or a cut line between them.
+- **Lines run with the form**: along a plane's receding direction, along a member's length, around a curve.
+- **Measure tone; don't guess it.** A night photo is mostly dark: drawing its structure as paper on black or black on paper loses the middle values, which is where it lives.
+- For a tone a single set of lines cannot hold, cross two sets at `crossed(tone)` each.
