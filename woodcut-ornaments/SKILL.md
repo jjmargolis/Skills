@@ -11,6 +11,7 @@ Needs Node 18 or later and Playwright's Chromium for previews. No packages to in
 
 | File | What it holds |
 |---|---|
+| `DRAWING.md` | How to draw with the kit, and the rules every drawing keeps. Read it before drawing |
 | `kit.mjs` | Geometry: vectors, line and arc segments, tangent arcs, biarcs, the `Turtle`, exact parallel curves (`offset`, `strokeOutline`), tapered `gouge` cuts, transforms, path data |
 | `parts.mjs` | Motifs: `sunRays`, `smallSun`, `leaf`, `sprig`, `palmate`, `grapes`, `tendril`, `rinceau`, `loops`, `swell`, `lozenge` |
 | `scene.mjs` | Paths to inked items (`pen`), items to SVG markup, the drawing model, `stats` |
@@ -45,39 +46,13 @@ Fork here: after the brief, before any geometric choice. Six runs of one brief g
 
 Start six subagents in parallel (the Agent tool), each with the same instructions and none able to see the others:
 
-> Read `brief.md` and the kit (`SKILL.md` sections 3 and 6, `kit.mjs`, `parts.mjs`, `scene.mjs`). Draw the subject from first principles: work out its construction and write it as geometry in real units, then place it with one transform. Use a part from `parts.mjs` only where the brief's style calls for that motif. Write `panel-N.mjs` exporting `draw(ink, paper)` that returns a drawing, with `inks` set. Run `node check.mjs panel-N.mjs draw out/N` and fix anything that fails. Reply with one line on what your take is and its `stats`.
+> Read `brief.md`, `DRAWING.md`, `kit.mjs` and `scene.mjs`. Draw the subject from first principles: work out its construction and write it as geometry in real units, then place it with one transform. Read `parts.mjs` only if the brief's style calls for one of its motifs (`sunRays`, `smallSun`, `leaf`, `sprig`, `palmate`, `grapes`, `tendril`, `rinceau`, `loops`, `swell`, `lozenge`). Write `panel-N.mjs` exporting `draw(ink, paper)` that returns a drawing, with `inks` set. Run `node check.mjs panel-N.mjs draw out/N` and fix anything that fails. Reply with one line on what your take is and its `stats`.
 
-Six subagents cost about six times the tokens of one drawing; say so if the person asks. Where the session cannot start subagents, draw the six one after another, each finished before looking at the others, and tell the person they are not fully independent.
+Each run reads about 29 KB (brief, `DRAWING.md`, `kit.mjs`, `scene.mjs`) before it draws, so six runs cost about six times the tokens of one drawing; say so if the person asks. The brief carries the researched facts, so no run repeats the research. Where the session cannot start subagents, draw the six one after another, each finished before looking at the others, and tell the person they are not fully independent.
 
 The panels take the codes of their round: `A1` to `A6`, then `B1` to `B6` if the person asks for a fresh six.
 
-## 3. Draw with the kit
-
-A drawing is `{items, w, h}` (a box centred on the origin, y down) or `{items, box: [x, y, w, h]}` for any other frame. It may carry `inks: {ink, paper}` and `checks: () => [{name, ok, detail}]`, the composition rules it must meet.
-
-```js
-import { v, Turtle } from './kit.mjs';
-import { pen } from './scene.mjs';
-
-export function draw(ink = '#1d2a2a', paper = '#efe6d2') {
-  const { line } = pen(ink, paper);
-  // an arch: leave heading up and to the right, turn 120° (clockwise on screen, since y is down)
-  const arch = new Turtle(v(-80, 30), -Math.PI / 3).arc(92, (2 * Math.PI) / 3).path(false);
-  return { w: 200, h: 90, inks: { ink, paper }, items: [line([arch], 3)] };
-}
-```
-
-Angles follow the maths frame in a y-down drawing, so a positive turn is clockwise on screen.
-
-Items paint in order. `fill` and `line` lay ink; `cut`, and `line` in the paper colour, carve back into it, which is what gives the woodcut look. A clipped group is `{clip: [paths], items: [...]}`.
-
-- **Walk it.** `new Turtle(p, heading).line(d).arc(r, turn).arcTo(q)` keeps every arc starting in the current heading, so the chain is tangent at every join by construction.
-- **Join at a tangent.** `arcFromTangent(p, heading, q)` and `arcToTangent(p, q, heading)` give the one arc that leaves or arrives in a given direction; `biarc(p0, h0, p1, h1)` meets both a start and an end direction; `segHeading(seg, t)` reads the direction to hand on; `arcSag(p, q, sag)` is the arc for a known bulge.
-- **Spirals** are arcs of a fixed turn with the radius shrunk each step (`tendril`).
-- **Thickness is geometry.** `offset(path, d)` is the exact parallel curve, again lines and arcs; `strokeOutline` and `gouge` build bands and tapering cuts from it. Keep `|d|` under the path's clearance from itself: where a path comes back within `|d|` of itself, its parallel folds over, and `offset` does not remove the fold.
-- **Model in real units.** Build the subject from its real measurements, then place it with one transform (`xf.compose`, `xf.basis`).
-
-## 4. Show the cutsheet
+## 3. Show the cutsheet
 
 Put the six panels on one sheet, each under its code. A sheet module default-exports `{title, sub, groups: [{title, sub, cols, ground, options: [{code, name, note, big, small}]}]}`. `big` is the panel drawn large (`drawingSvg(f, px)`); `small` is the same drawing at the exact size it will be used, because a design is chosen at the size it will be seen. Put `stats` in the note.
 
@@ -87,16 +62,16 @@ node cutsheet.mjs sheet.mjs sheet.png
 
 Look at the PNG before sending it. Send the sheet with one line per panel and a recommendation, and ask for a pick by code, or an edit.
 
-## 5. Iterate in small steps
+## 4. Iterate in small steps
 
-The person answers with a code and comments ("A4, lighter deck, all else the same"), or edits a panel's code themselves. Then:
+The person answers with a code and comments ("A4, lighter deck, all else the same"), or edits a panel's code themselves. Read `DRAWING.md` before changing a drawing, then:
 
 - Change only what was asked. What they praised is frozen.
 - Offer three takes on the changed thing on a small sheet, under the code plus a letter (`A4a`, `A4b`, `A4c`).
 - When all six are rejected, add the reason to `brief.md` and run six more as the next round.
 - **A code is a name for good**: never renumber, never reuse a rejected code, and keep every panel in the code so any sheet can be rebuilt.
 
-## 6. Export
+## 5. Export
 
 ```bash
 node check.mjs drawing.mjs draw out/
@@ -116,17 +91,6 @@ Each file is checked three ways: every outline read back by an independent parse
 **Finish as plain fills** where a file must draw the same everywhere (launcher icons, themed layers): redraw the picked design so every item is a filled shape, strings and channels become gaps in the outline, an opening becomes a subpath wound the other way (a hole under the nonzero rule), and nothing is stroked, painted over or clipped.
 
 The written files go wherever they are used; the drawing code stays here. Mark each output as written by code and say where it is rewritten (`about`).
-
-## Rules
-
-1. **Every join is tangent.** A branch leaves its stem in the stem's own direction and then turns tighter; a scroll continues the arc it grows from. Build joins with the tangent constructors, never by placing two curves near each other.
-2. **Real-world scale.** Parts shown together share one scale. If a whole object will not fit at that scale, show one end of it at true size instead of shrinking it.
-3. **Every mark needs a reason.** A rivet, bud or dot belongs where the structure puts one (a joint, a panel point, the centre).
-4. **Detail under two pixels at the real size is left out.** Prefer the design with fewer paths when two read the same at actual size.
-5. **Centre on what the eye reads.** Centre a figure on its axis and a halo on the round it surrounds, measured from the geometry. A bounding box is the wrong centre for a leaning shape.
-6. **Pieces in one place share one language.** Same line weight, same spiral ratio, same cut, so a small piece reads as a cutting of a large one.
-7. **Decoration keeps clear of what is used.** In a UI an ornament is `pointer-events: none` and `aria-hidden="true"`, sits where nothing is tapped, and is hidden, never squeezed, when its room is smaller than its minimum.
-8. **Launcher icons stay inside the safe zone**: the figure fits the 66 dp circle of the 108 dp canvas (`ADAPTIVE.safe`), the background fills the canvas, and the themed layer is one opaque colour.
 
 ## Worked project
 

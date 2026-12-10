@@ -49,8 +49,18 @@ export function exactSvg(items, box, px) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${(px * h) / w}" viewBox="${x} ${y} ${w} ${h}">${svgItems(items, { d })}</svg>`;
 }
 
+// The targets of one drawing often write the very same path data (SVG, inline SVG and
+// VectorDrawable share a grammar), so each distinct outline is measured once per drawing.
+const strays = new WeakMap();
+function strayOnce(items, d, exact, step) {
+  if (!strays.has(items)) strays.set(items, new Map());
+  const seen = strays.get(items), key = `${step} ${d}`;
+  if (!seen.has(key)) seen.set(key, strayOf(d, exact, step));
+  return seen.get(key);
+}
+
 /**
- * Prove one written file. `items` and `box` are the exact drawing it was written from; `read`
+ * Check one written file. `items` and `box` are the exact drawing it was written from; `read`
  * turns the file's text into the <svg> its target draws, `px` wide.
  */
 export async function checkFile({ label, text, items, box, read, tol = null, px = 864, colours = coloursOf(items) }) {
@@ -62,7 +72,7 @@ export async function checkFile({ label, text, items, box, read, tol = null, px 
   if (written.length !== lists.length) fail.push(`${label}: ${written.length} paths written, ${lists.length} expected`);
   else {
     let worst = 0, turns = true, chars = 0;
-    written.forEach((d, k) => { const r = strayOf(d, lists[k], tol / 4); worst = Math.max(worst, r.worst); turns &&= r.turns; chars += d.length; });
+    written.forEach((d, k) => { const r = strayOnce(items, d, lists[k], tol / 4); worst = Math.max(worst, r.worst); turns &&= r.turns; chars += d.length; });
     lines.push(`${label}: ${written.length} paths, ${chars} chars of path data, outlines within ${worst.toFixed(4)} of exact (limit ${+tol.toPrecision(2)})${turns ? '' : ', A SHAPE TURNS THE WRONG WAY'}`);
     if (worst > tol) fail.push(`${label}: an outline strays ${worst.toFixed(4)}`);
     if (!turns) fail.push(`${label}: a shape turns the wrong way`);
