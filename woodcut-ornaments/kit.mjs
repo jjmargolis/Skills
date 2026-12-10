@@ -1,4 +1,15 @@
-// Geometry kit: every shape is a chain of straight lines and circular arcs.
+// Kit: the drawing's material. Every shape is a chain of straight lines and circular arcs.
+//
+//   v add sub mul dot cross len dist unit polar angleOf lerp leftOf rad deg TAU   vectors
+//   L(p0, p1)  A(c, r, a0, da)   segments; segStart segEnd segPoint segHeading segLength revSeg
+//   arcThrough arcFromTangent arcToTangent arcSag biarc   the arc that meets given ends and directions
+//   circleCircle lineCircleT carriersMeet fractionAt cutSeg   crossings and pieces of segments
+//   path circle polygon polyline revPath wound signedArea sample   paths ({segs, closed})
+//   Turtle(p, heading).line(d).arc(r, turn).arcTo(q).to(q).path()   walking: tangent by construction
+//   offset(path, d) strokeOutline(path, w) gouge(start, heading, arcs, h)   thickness, exactly
+//   xf.move/scale/rot/flipX/flipY/compose/basis, ap, xfSeg, xfPath, xfAll, mirrorX   transforms
+//   pathData nodeCount   output
+//
 // Angles and sides are those of the maths frame: a positive angle turns from +x towards +y and
 // "left" is +90° from the direction of travel. Drawings use a y-down frame, so on screen a
 // positive turn is clockwise and "left" of travel is on the traveller's right.
@@ -128,7 +139,7 @@ export function signedArea(p) {
 export const wound = (p, sign = 1) => (Math.sign(signedArea(p)) === sign ? p : revPath(p));
 
 /** Candidate crossing points of two segments' carrier lines/circles. */
-function carriersMeet(s, t) {
+export function carriersMeet(s, t) {
   if (s.k === 'A' && t.k === 'A') return circleCircle(s.c, s.r, t.c, t.r);
   if (s.k === 'L' && t.k === 'L') {
     const d1 = sub(s.p1, s.p0), d2 = sub(t.p1, t.p0), den = cross(d1, d2);
@@ -138,7 +149,7 @@ function carriersMeet(s, t) {
   return lineCircleT(l.p0, d, a.c, a.r).map(u => add(l.p0, mul(d, u)));
 }
 /** Position of q along a segment, as a fraction of its length (outside 0..1: beyond an end). */
-function fractionAt(s, q) {
+export function fractionAt(s, q) {
   if (s.k === 'L') { const d = sub(s.p1, s.p0); return dot(sub(q, s.p0), d) / dot(d, d); }
   const sign = Math.sign(s.da);
   let a = (angleOf(sub(q, s.c)) - s.a0) * sign; // angle travelled in the arc's own direction
@@ -146,7 +157,7 @@ function fractionAt(s, q) {
   while (a > Math.PI + Math.abs(s.da) / 2) a -= TAU;
   return a / Math.abs(s.da);
 }
-const cut = (s, f0, f1) => (s.k === 'L' ? L(lerp(s.p0, s.p1, f0), lerp(s.p0, s.p1, f1)) : A(s.c, s.r, s.a0 + s.da * f0, s.da * (f1 - f0)));
+export const cutSeg = (s, f0, f1) => (s.k === 'L' ? L(lerp(s.p0, s.p1, f0), lerp(s.p0, s.p1, f1)) : A(s.c, s.r, s.a0 + s.da * f0, s.da * (f1 - f0)));
 
 /**
  * Parallel curve at distance d to the left of travel (negative: right). The parallel of an
@@ -192,7 +203,7 @@ export function offset(p, d) {
     const gone = idx.find(i => to[i] - from[i] <= 1e-9);
     if (gone !== undefined) { alive[gone] = false; continue; }
     const out = [];
-    for (const i of idx) { out.push(cut(off[i], from[i], to[i])); if (joins[i]) out.push(joins[i]); }
+    for (const i of idx) { out.push(cutSeg(off[i], from[i], to[i])); if (joins[i]) out.push(joins[i]); }
     return path(out, p.closed);
   }
   throw new Error('offset did not settle');
