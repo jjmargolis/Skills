@@ -1,4 +1,19 @@
-# Drawing with the kit
+# Drawing
+
+## Seeing first
+
+A drawing here is an interpretation, made by deciding. Measurement makes it true to the subject; the decisions make it a picture.
+
+1. **One idea.** Write at the top of the drawing's code, in one sentence, what the picture is about: the one graceful curve under heavy iron, a dome seen through a net of branches. Everything serves it; what does not is cut.
+2. **Masses before lines.** Design the picture first as two or three flat shapes of ink and paper, and look at it 40 px wide. If it does not read there, no detail will rescue it. Decide which ground is the uncut block: in a night, backlit or interior scene it is the ink, and light is cut out of it.
+3. **Simplify by rank.** The big structure is exact, the middle structure simplified, the small becomes texture (a field of lines or marks) or nothing.
+4. **Push what carries the idea.** Steepen the curve, deepen the dark behind a lit edge, thin what recedes. Accuracy is the floor, not the aim.
+5. **Every line is a cut.** A gouge starts, swells and lifts: give lines a width that changes along them (`band`, `gouge`, `engrave`). A line of one width everywhere reads as a plotter, not a hand. Keep one set of tools per drawing.
+6. **Texture is a field.** Foliage, water, cloud, skin and stone are not drawn mark by mark: they are lines following a flow, or marks scattered at a density (`field.mjs`), and the spacing is the tone.
+
+**The voice**, when the brief does not set another: light cut from dark; geometry that shows (true arcs, exact symmetry, a construction legible to someone who looks closely); few lines, each with a reason, following the form; crisp edges, with softness made by spacing, never by blur.
+
+## Drawing with the kit
 
 A drawing is `{items, w, h}` (a box centred on the origin, y down) or `{items, box: [x, y, w, h]}` for any other frame. It may carry `inks: {ink, paper}` and `checks: () => [{name, ok, detail}]`, the composition rules it must meet.
 
@@ -22,9 +37,11 @@ Items paint in order. `fill` and `line` lay ink; `cut`, and `line` in the paper 
 - **Join at a tangent.** `arcFromTangent(p, heading, q)` and `arcToTangent(p, q, heading)` give the one arc that leaves or arrives in a given direction; `biarc(p0, h0, p1, h1)` meets both a start and an end direction; `segHeading(seg, t)` reads the direction to hand on; `arcSag(p, q, sag)` is the arc for a known bulge.
 - **Spirals** are arcs of a fixed turn with the radius shrunk each step (`tendril`).
 - **Thickness is geometry.** `offset(path, d)` is the exact parallel curve, again lines and arcs; `strokeOutline` and `gouge` build bands and tapering cuts from it. Keep `|d|` under the path's clearance from itself: where a path comes back within `|d|` of itself, its parallel folds over, and `offset` does not remove the fold.
-- **Patterns** come from `pattern.mjs`. An Islamic star pattern is a tiling and one contact angle: `strands(hankin(patch(TILINGS['4.8.8'], box, xf.scale(edge)), rad(67.5)))`, then `straps(ss, weave(ss), {w, ink, paper, box})` for woven straps, or `line` on the strands for plain lines. Angles near 60° to 75° give the classic stars; the tiling's big polygon sets the star's points (8, 12, 6). Clip the items to the frame. The same star method runs on any convex tiles: `dual` (Laves tilings), `penrose` (aperiodic). Tiles also fill as a chessboard: `hyperbolic(p, q)` with `hyperTile` gives Escher's Circle Limit ground in exact arcs; `truchet` gives Smith's quarter-circle weaves. `rosette` and `orbit` repeat any motif round a centre.
-- **Any curve is `fit(curve, tol)`.** A parabola, an ellipse, a curve seen in perspective: write it as `t -> point` and fit it; the arcs meet tangent and stay within `tol`.
-- **Match a photo with a camera, not by tracing.** Model the subject in 3D from its real dimensions (`space.mjs`, `P3(x, y, z)`, y up). Measure 8 or more of the model's points on the photo, spread over more than one plane, and fit a camera: `fitCamera([[P3, photoPoint], ...], guess, {free})`, where `guess` is where the photographer stood and looked and `free` holds any dimension the sources do not give. Then draw every member through the camera (`segment3`, `curve3`, `face`). Read the residuals first: they should be measuring error only (a few units). Residuals much larger mean the model or the reading of the photo is wrong (which member is which, which panel point, which way the camera faces); fix that before drawing anything, because no drawing can be right on top of it.
+- **Any other curve is a function, fitted.** Write it as `t -> point` and call `fit(curve, tol)` (`fit.mjs`): the result is tangent arcs within `tol`. `curves` has the conic, ellipse, cubic and clothoid (the spiral whose curvature grows steadily, for joins with no jump in curvature); `warp(path, map, tol)` sends any path through any map (a perspective, a bend); `band(path, w, tol)` is a stroke whose width `w(s)` swells and tapers. Take `tol` as a tenth of a pixel at the real size.
+- **Shapes combine exactly.** `union`, `subtract`, `intersect` and `clip` (`region.mjs`) cut lines and arcs only where they cross, so results are lines and arcs again. Subtract to carve (a window from a wall, a gap where one strap passes under another), clip to lay lines into a shape.
+- **Patterns** come from `pattern.mjs`. An Islamic star pattern is a tiling and one contact angle: `strands(hankin(patch(TILINGS['4.8.8'], box, xf.scale(edge)), rad(67.5)))`, then `straps(ss, weave(ss), {w, ink, paper, box})` for woven straps, or `line` on the strands for plain lines. Angles near 60° to 75° give the classic stars; the tiling's big polygon sets the star's points (8, 12, 6). The same method runs on any convex tiles (`dual`, `penrose`); `hyperbolic(p, q)` gives Escher's Circle Limit ground in exact arcs; `truchet` gives Smith's quarter-circle weaves; `rosette` and `orbit` repeat any motif round a centre.
+- **Flow and scatter.** `streamlines(field, region, {spacing})` fills a shape with evenly spaced lines that follow a direction field (`along`, `around`, `radial`, or `levelOf(f)` for contours of any height or shading f); `scatter(region, spacing)` places marks evenly at a density. Either spacing can be a function of position, which is how a field carries tone.
+- **A subject in depth is modelled in 3D** (`space.mjs`): points and curves in real units, drawn through a camera, so every member lands where the model puts it.
 - **Model in real units.** Build the subject from its real measurements, then place it with one transform (`xf.compose`, `xf.basis`).
 
 ## Rules
@@ -40,17 +57,12 @@ Items paint in order. `fill` and `line` lay ink; `cut`, and `line` in the paper 
 
 ## Tone and shading
 
-A woodcut has two inks, so grey is made of lines: lines `spacing` apart and `t * spacing` wide read as tone `t` (0 paper, 1 ink). `tone.mjs` draws that exactly; `values.mjs` measures what tone each part of a reference has and what the drawing reads as there.
-
-1. **Name the planes.** Before drawing, split the reference into the few planes the light falls on differently (sky, the underside of a deck, a lit wall, a tower's lit and shaded faces) and give the drawing `regions: {name: [paths]}`. Run `node values.mjs photo.png panel.mjs draw` on the empty drawing: it prints each region's ground tone and its falloff, two points and their tones, ready for `ramp`.
-2. **Grounds first.** Lay each plane with `shade(region, ramp(...), {angle, spacing, ink, paper})`, back to front. The ground is the region's median, not its mean, because its highlights and darks are drawn next, as members.
-3. **Members on top.** A chord, post or pipe is `member(centre, w, from, to, {ink, paper})`: a band whose lines run along it and darken across it, light on the side the light comes from. Curved members shade with lines that bend with them (`follow`); this is what makes steel read as round or flat.
-4. **Check.** Run `values.mjs` on the finished drawing. It prints each region's drawn tone beside the photo's, a grid of where the drawing is too dark (+) or too light (-), and the mean error. Aim under 0.10.
-
-Rules for tone:
+A woodcut has two inks, so grey is made of lines: lines `spacing` apart and `t * spacing` wide read as tone `t` (0 paper, 1 ink). `tone.mjs` draws this. Lay the planes first (`shade(region, tone, {angle, spacing, ink, paper})`, back to front), then the members on top (`member(centre, w, from, to, {ink, paper})`: lines along the member, darkening across it, light on the side the light comes from). Curved members shade with lines that bend with them (`follow`).
 
 - **Lines must read as lines at the real size**: grounds at least 3 px apart there, members at least 1.5 px. Finer, they print as a flat grey screen and the woodcut look goes.
 - **Planes are told apart by direction.** Two neighbours of near tone take hatching at least 30° apart, or a cut line between them.
 - **Lines run with the form**: along a plane's receding direction, along a member's length, around a curve.
-- **Measure tone; don't guess it.** A night photo is mostly dark: drawing its structure as paper on black or black on paper loses the middle values, which is where it lives.
+- **One light.** Decide where it comes from and shade every plane and member from it.
 - For a tone a single set of lines cannot hold, cross two sets at `crossed(tone)` each.
+
+From a photo, the tones are measured, not guessed: see `REFERENCE.md`.
