@@ -23,7 +23,7 @@ Each module's opening comment says what it is for and lists its exports. Read th
 | **Space** | `space.mjs` | A subject whose geometry is the point: model it in 3D in real units and draw it through a camera |
 | **Pattern** | `pattern.mjs` | Symmetry and tessellation: rosettes, lattices, Archimedean and Laves tilings, Penrose, hyperbolic {p,q}, Truchet; Islamic star patterns and their weave |
 | **Motifs** | `parts.mjs` | Ornament: `sunRays`, `leaf`, `sprig`, `palmate`, `grapes`, `tendril`, `rinceau`, `loops`, `swell`, `lozenge` |
-| **Reference** | `REFERENCE.md`, `values.mjs` | Drawing from a photo: read its essence and masses, measure its values, compare the drawing's; fit a camera only where placement is the point |
+| **Reference** | `REFERENCE.md`, `image.mjs`, `values.mjs` | Drawing from a photo: read its essence and masses, measure its values, compare the drawing's; fit a camera only where placement is the point |
 | **Output** | `check.mjs`, `targets/`, `cutsheet.mjs` | Showing the sheet and exporting files (this file says how) |
 
 The brief names the layers a drawing needs (section 1), so each run loads those and no others.
