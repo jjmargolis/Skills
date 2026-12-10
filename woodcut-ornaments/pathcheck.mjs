@@ -74,6 +74,56 @@ export function shoelace(segs) {
   return a;
 }
 
+/** A segment's bounding box [x0, y0, x1, y1]: an arc's ends plus each compass point it passes. */
+function boxOf(s) {
+  const pts = [at(s, 0), at(s, 1)];
+  if (s.k === 'A') {
+    for (let k = -8; k <= 8; k++) {
+      const a = (k * Math.PI) / 2, t = (a - s.a0) / s.da;
+      if (t > 0 && t < 1) pts.push(at(s, t));
+    }
+  }
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+
+/**
+ * Nearest-segment distance over a uniform grid of segment boxes. The search widens ring by ring
+ * round the query's cell and stops once no unvisited cell can hold anything nearer, so it
+ * returns exactly the minimum over all segments, in close to constant time per query.
+ */
+function nearestIndex(segs) {
+  const boxes = segs.map(boxOf);
+  const x0 = Math.min(...boxes.map(b => b[0])), y0 = Math.min(...boxes.map(b => b[1]));
+  const w = Math.max(...boxes.map(b => b[2])) - x0, h = Math.max(...boxes.map(b => b[3])) - y0;
+  const n = Math.max(1, Math.ceil(4 * Math.sqrt(segs.length))); // about 4 cells per segment along a curve
+  const cell = Math.max(w, h, 1e-9) / n;
+  const grid = new Map(), key = (i, j) => i * 1e6 + j;
+  const ci = x => Math.floor((x - x0) / cell), cj = y => Math.floor((y - y0) / cell);
+  boxes.forEach((b, k) => {
+    for (let i = ci(b[0]); i <= ci(b[2]); i++) for (let j = cj(b[1]); j <= cj(b[3]); j++) {
+      const c = grid.get(key(i, j)); if (c) c.push(k); else grid.set(key(i, j), [k]);
+    }
+  });
+  const seen = new Uint32Array(segs.length);
+  let stamp = 0;
+  const ni = ci(x0 + w), nj = cj(y0 + h);
+  return q => {
+    stamp++;
+    const qi = ci(q.x), qj = cj(q.y);
+    let m = Infinity;
+    for (let r = 0; ; r++) {
+      // rings 0 to r - 1 are done, and any point in ring r or beyond is at least (r - 1) cells from q
+      if (m <= (r - 1) * cell || r > Math.max(Math.abs(qi), Math.abs(qj), Math.abs(ni - qi), Math.abs(nj - qj))) return m;
+      for (let i = qi - r; i <= qi + r; i++) for (let j = qj - r; j <= qj + r; j++) {
+        if (Math.max(Math.abs(i - qi), Math.abs(j - qj)) !== r) continue;
+        const c = grid.get(key(i, j));
+        if (c) for (const k of c) if (seen[k] !== stamp) { seen[k] = stamp; m = Math.min(m, segDistance(segs[k], q)); }
+      }
+    }
+  };
+}
+
 /**
  * Compare written path data with the exact outlines (kit paths, same order as the subpaths).
  * Returns the largest distance from either outline to the other, measured from points every
@@ -84,7 +134,7 @@ export function strayOf(d, exact, step = 0.01) {
   const subs = parsePathData(d);
   if (subs.length !== exact.length) throw new Error(`${subs.length} subpaths written, ${exact.length} expected`);
   let worst = 0, turns = true;
-  const far = (from, to) => { let w = 0; for (const q of sampleSegs(from, step)) { let m = Infinity; for (const s of to) m = Math.min(m, segDistance(s, q)); w = Math.max(w, m); } return w; };
+  const far = (from, to) => { const near = nearestIndex(to); let w = 0; for (const q of sampleSegs(from, step)) w = Math.max(w, near(q)); return w; };
   subs.forEach((s, k) => {
     const e = exact[k].segs;
     worst = Math.max(worst, far(s, e), far(e, s));
