@@ -13,6 +13,8 @@ Needs Node 18 or later and Playwright's Chromium for previews. No packages to in
 |---|---|
 | `DRAWING.md` | How to draw with the kit, and the rules every drawing keeps. Read it before drawing |
 | `kit.mjs` | Geometry: vectors, line and arc segments, tangent arcs, biarcs, the `Turtle`, exact parallel curves (`offset`, `strokeOutline`), tapered `gouge` cuts, transforms, path data |
+| `fit.mjs` | `fit(curve, tol)`: any smooth curve `t -> point` as tangent arcs within `tol` |
+| `space.mjs` | 3D models drawn as a photo sees them: `camera`, `fitCamera` (pose, lens and unknown dimensions from points measured on the photo), `segment3`, `curve3`, `face` |
 | `parts.mjs` | Motifs: `sunRays`, `smallSun`, `leaf`, `sprig`, `palmate`, `grapes`, `tendril`, `rinceau`, `loops`, `swell`, `lozenge` |
 | `pattern.mjs` | Symmetry and tilings: `rosette`, `orbit`, `lattice`, the 7 regular and Archimedean `TILINGS` and `patch`; Islamic star patterns by Hankin's method (`hankin`, `strands`, `weave`, `straps`). `node pattern.mjs` checks every tiling closes up |
 | `scene.mjs` | Paths to inked items (`pen`), items to SVG markup, the drawing model, `stats` |
