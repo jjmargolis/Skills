@@ -23,7 +23,7 @@ Each module's opening comment says what it is for and lists its exports. Read th
 | **Space** | `space.mjs` | A subject whose geometry is the point: model it in 3D in real units and draw it through a camera |
 | **Pattern** | `pattern.mjs` | Symmetry and tessellation: rosettes, lattices, Archimedean and Laves tilings, Penrose, hyperbolic {p,q}, Truchet; Islamic star patterns and their weave |
 | **Motifs** | `parts.mjs` | Ornament: `sunRays`, `leaf`, `sprig`, `palmate`, `grapes`, `tendril`, `rinceau`, `loops`, `swell`, `lozenge` |
-| **Reference** | `REFERENCE.md`, `values.mjs` | Drawing from a photo: read its essence and masses, measure its values, compare the drawing's; fit a camera only where placement is the point |
+| **Reference** | `REFERENCE.md`, `image.mjs`, `values.mjs` | Drawing from a photo: read its essence and masses, measure its values, compare the drawing's; fit a camera only where placement is the point |
 | **Output** | `check.mjs`, `targets/`, `cutsheet.mjs` | Showing the sheet and exporting files (this file says how) |
 
 The brief names the layers a drawing needs (section 1), so each run loads those and no others.
@@ -41,7 +41,7 @@ Settle the brief from what was given, asking only for what is missing:
 - **Two colours**, one ink and one paper, sampled from the reference or chosen with the person.
 - **Where it goes and how big it is there**, in real units (px, dp, mm). This sets the smallest detail worth drawing and the fitting tolerance.
 - **Which symbols are welcome.** Ask before drawing or dropping any religious, national or political sign the source carries.
-- **Layers**: the rows of the table above this drawing needs, beyond Method.
+- **Layers**: the rows of the table above this drawing needs, beyond Method. Nearly every woodcut needs Curves (`band`, for lines that swell and lift) and Tone.
 
 Write the settled brief to `brief.md` in the project folder. It is the one prompt all six runs get.
 
@@ -49,7 +49,7 @@ Write the settled brief to `brief.md` in the project folder. It is the one promp
 
 Fork after the brief, before any geometric choice: six runs of one brief give six readings of the subject; forking later gives six tweaks of one idea. Start six subagents in parallel (the Agent tool), each with the same instructions and none able to see the others:
 
-> Read `brief.md`, `DRAWING.md`, the headers of `kit.mjs` and `scene.mjs`, and the header of each module the brief's Layers line names (and `REFERENCE.md` if it names Reference). Make your own reading: write the one idea and the masses at the top of your file, then draw the subject from its construction, in real units, placed with one transform. Write `panel-N.mjs` exporting `draw(ink, paper)` that returns a drawing with `inks` set. Run `node check.mjs panel-N.mjs draw out/N` and fix anything that fails. Reply with one line on your idea, its `stats`, and, from a photo, its landmark residual and mean tone error.
+> Read `brief.md`, `DRAWING.md`, the headers of `kit.mjs` and `scene.mjs`, and the header of each module the brief's Layers line names (and `REFERENCE.md` if it names Reference). Make your own reading: write the one idea and the masses at the top of your file, then draw the subject from its construction, in real units, placed with one transform. Write `panel-N.mjs` exporting `draw(ink, paper)` that returns a drawing with `inks` set. Run `node check.mjs panel-N.mjs draw out/N` and fix anything that fails. Reply with one line on your idea and its `stats`, and, where the drawing names `regions`, its mean tone error from `values.mjs`.
 
 The brief carries the research, so no run repeats it. Where subagents are not available, draw the six one after another, each finished before looking at the others, and say they are not fully independent.
 

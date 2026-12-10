@@ -4,13 +4,15 @@
 // A drawing is {items, w, h}: a w x h box in a y-down frame centred on the origin, or
 // {items, box: [x, y, w, h]} for any other frame (an icon canvas, a page).
 // Nothing here knows about any one output; targets/ turns a drawing into files.
-import { pathData, nodeCount, xfAll } from './kit.mjs';
+import { pathData, nodeCount, xfAll, polygon, v } from './kit.mjs';
 
 /**
  * The three ways a two-tone woodcut uses its inks: `fill` and `line` lay ink on the paper,
  * `cut` (and `line` with the paper colour) carves back into the ink.
  */
 export const pen = (ink, paper) => ({
+  /** The paper itself, over the drawing's box: the first item of every drawing, so every target shows it. */
+  ground: ([x, y, w, h]) => ({ paths: [polygon([v(x, y), v(x + w, y), v(x + w, y + h), v(x, y + h)])], fill: paper }),
   fill: paths => ({ paths, fill: ink }),
   cut: paths => ({ paths, fill: paper }),
   line: (paths, sw, colour = ink) => ({ paths, stroke: colour, sw }),
@@ -20,7 +22,7 @@ export const pen = (ink, paper) => ({
 export const boxOf = f => f.box ?? [-f.w / 2, -f.h / 2, f.w, f.h];
 
 /** Items moved by the transform M, clips included. */
-export const xfItems = (M, items) => items.map(it => (it.items ? { clip: xfAll(M, it.clip), items: xfItems(M, it.items) } : { ...it, paths: xfAll(M, it.paths) }));
+export const xfItems = (M, items) => items.map(it => (it.items ? { clip: xfAll(M, it.clip), items: xfItems(M, it.items) } : { ...it, paths: xfAll(M, it.paths), ...(it.sw ? { sw: it.sw * Math.sqrt(Math.abs(M.a * M.d - M.b * M.c)) } : {}) }));
 
 /**
  * Every path list in the order a writer puts it on the page: a group's clip, then its items.
@@ -50,12 +52,13 @@ export function svgItems(items, { decimals = 2, d = paths => pathData(paths, { d
   }).join('\n');
 }
 
-/** How heavy a drawing is: its path elements and the points on them. */
+/** How heavy a drawing is: its path elements, the points on them, and the bytes of path data. */
 export const stats = items => items.reduce((acc, it) => {
-  if (it.items) { const s = stats(it.items); acc.paths += s.paths + 1; acc.nodes += s.nodes + nodeCount(it.clip); }
-  else { acc.paths += 1; acc.nodes += nodeCount(it.paths); }
+  if (it.items) { const s = stats(it.items); acc.paths += s.paths + 1; acc.nodes += s.nodes + nodeCount(it.clip); acc.kb += s.kb + pathData(it.clip).length / 1024; }
+  else { acc.paths += 1; acc.nodes += nodeCount(it.paths); acc.kb += pathData(it.paths).length / 1024; }
+  acc.kb = Math.round(acc.kb * 10) / 10;
   return acc;
-}, { paths: 0, nodes: 0 });
+}, { paths: 0, nodes: 0, kb: 0 });
 
 /** A drawing as an <svg> element `px` wide, in the colours it was built with (for previews). */
 export function drawingSvg(f, px, attrs = '') {

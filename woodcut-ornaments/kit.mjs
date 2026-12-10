@@ -55,12 +55,14 @@ export function arcThrough(c, p0, p1, dir) {
 
 /** The arc that leaves p in direction `heading` and reaches q (or a line if q is dead ahead). */
 export function arcFromTangent(p, heading, q) {
-  const t = polar(1, heading), n = leftOf(t), d = sub(q, p);
-  const k = dot(d, n);
-  if (Math.abs(k) < 1e-9 * dot(d, d)) return L(p, q);
-  const R = dot(d, d) / (2 * k); // signed: centre is on the left when R > 0
-  const c = add(p, mul(n, R));
-  return arcThrough(c, p, q, R > 0 ? 1 : -1);
+  const t = polar(1, heading), d = sub(q, p);
+  // the arc turns through twice the angle between the heading and the chord, so its sweep is
+  // known directly and a nearly straight arc can never wrap round to a full turn
+  const half = Math.atan2(cross(t, d), dot(t, d));
+  if (Math.abs(half) < 1e-9) return L(p, q);
+  const R = len(d) / (2 * Math.sin(half)); // signed: centre is on the left when R > 0
+  const c = add(p, mul(leftOf(t), R));
+  return A(c, Math.abs(R), angleOf(sub(p, c)), 2 * half);
 }
 /** The arc that arrives at q in direction `heading`, having started at p. */
 export const arcToTangent = (p, q, heading) => revSeg(arcFromTangent(q, heading + Math.PI, p));
@@ -275,7 +277,8 @@ export function pathData(paths, { decimals = 2 } = {}) {
       const parts = Math.ceil(Math.abs(s.da) / (Math.PI / 2) - 1e-9);
       for (let i = 0; i < parts; i++) {
         const da = s.da / parts, e = add(s.c, polar(s.r, s.a0 + da * (i + 1)));
-        d += `A${fmt(s.r)},${fmt(s.r)} 0 ${Math.abs(da) > Math.PI ? 1 : 0},${da > 0 ? 1 : 0} ${fmt(e.x)},${fmt(e.y)}`;
+        // an arc whose radius rounds to nothing is, at this precision, a line to its end
+        d += +fmt(s.r) === 0 ? `L${fmt(e.x)},${fmt(e.y)}` : `A${fmt(s.r)},${fmt(s.r)} 0 ${Math.abs(da) > Math.PI ? 1 : 0},${da > 0 ? 1 : 0} ${fmt(e.x)},${fmt(e.y)}`;
       }
     });
     if (p.closed) d += 'Z';
