@@ -14,6 +14,7 @@ Needs Node 18 or later and Playwright's Chromium for previews. No packages to in
 | `DRAWING.md` | How to draw with the kit, and the rules every drawing keeps. Read it before drawing |
 | `kit.mjs` | Geometry: vectors, line and arc segments, tangent arcs, biarcs, the `Turtle`, exact parallel curves (`offset`, `strokeOutline`), tapered `gouge` cuts, transforms, path data |
 | `parts.mjs` | Motifs: `sunRays`, `smallSun`, `leaf`, `sprig`, `palmate`, `grapes`, `tendril`, `rinceau`, `loops`, `swell`, `lozenge` |
+| `pattern.mjs` | Symmetry and tilings: `rosette`, `orbit`, `lattice`, the 7 regular and Archimedean `TILINGS` and `patch`; Islamic star patterns by Hankin's method (`hankin`, `strands`, `weave`, `straps`). `node pattern.mjs` checks every tiling closes up |
 | `scene.mjs` | Paths to inked items (`pen`), items to SVG markup, the drawing model, `stats` |
 | `targets/svg.mjs` | `svgFile` (a standalone file) and `inlineSvg` (themed by the page's CSS), each with its reader |
 | `targets/android.mjs` | `vectorDrawableOf` (any drawing), `vectorDrawable` and `adaptiveIcon` (launcher icons), launcher masks, each with its reader |
@@ -46,7 +47,7 @@ Fork here: after the brief, before any geometric choice. Six runs of one brief g
 
 Start six subagents in parallel (the Agent tool), each with the same instructions and none able to see the others:
 
-> Read `brief.md`, `DRAWING.md`, `kit.mjs` and `scene.mjs`. Draw the subject from first principles: work out its construction and write it as geometry in real units, then place it with one transform. Read `parts.mjs` only if the brief's style calls for one of its motifs (`sunRays`, `smallSun`, `leaf`, `sprig`, `palmate`, `grapes`, `tendril`, `rinceau`, `loops`, `swell`, `lozenge`). Write `panel-N.mjs` exporting `draw(ink, paper)` that returns a drawing, with `inks` set. Run `node check.mjs panel-N.mjs draw out/N` and fix anything that fails. Reply with one line on what your take is and its `stats`.
+> Read `brief.md`, `DRAWING.md`, `kit.mjs` and `scene.mjs`. Draw the subject from first principles: work out its construction and write it as geometry in real units, then place it with one transform. Read `parts.mjs` only if the brief's style calls for one of its motifs (`sunRays`, `smallSun`, `leaf`, `sprig`, `palmate`, `grapes`, `tendril`, `rinceau`, `loops`, `swell`, `lozenge`), and `pattern.mjs` only if it calls for a tiling, star pattern or repeat. Write `panel-N.mjs` exporting `draw(ink, paper)` that returns a drawing, with `inks` set. Run `node check.mjs panel-N.mjs draw out/N` and fix anything that fails. Reply with one line on what your take is and its `stats`.
 
 Each run reads about 29 KB (brief, `DRAWING.md`, `kit.mjs`, `scene.mjs`) before it draws, so six runs cost about six times the tokens of one drawing; say so if the person asks. The brief carries the researched facts, so no run repeats the research. Where the session cannot start subagents, draw the six one after another, each finished before looking at the others, and tell the person they are not fully independent.
 

@@ -22,6 +22,7 @@ Items paint in order. `fill` and `line` lay ink; `cut`, and `line` in the paper 
 - **Join at a tangent.** `arcFromTangent(p, heading, q)` and `arcToTangent(p, q, heading)` give the one arc that leaves or arrives in a given direction; `biarc(p0, h0, p1, h1)` meets both a start and an end direction; `segHeading(seg, t)` reads the direction to hand on; `arcSag(p, q, sag)` is the arc for a known bulge.
 - **Spirals** are arcs of a fixed turn with the radius shrunk each step (`tendril`).
 - **Thickness is geometry.** `offset(path, d)` is the exact parallel curve, again lines and arcs; `strokeOutline` and `gouge` build bands and tapering cuts from it. Keep `|d|` under the path's clearance from itself: where a path comes back within `|d|` of itself, its parallel folds over, and `offset` does not remove the fold.
+- **Patterns** come from `pattern.mjs`. An Islamic star pattern is a tiling and one contact angle: `strands(hankin(patch(TILINGS['4.8.8'], box, xf.scale(edge)), rad(67.5)))`, then `straps(ss, weave(ss), {w, ink, paper, box})` for woven straps, or `line` on the strands for plain lines. Angles near 60° to 75° give the classic stars; the tiling's big polygon sets the star's points (8, 12, 6). Clip the items to the frame. `rosette` and `orbit` repeat any motif round a centre.
 - **Model in real units.** Build the subject from its real measurements, then place it with one transform (`xf.compose`, `xf.basis`).
 
 ## Rules
