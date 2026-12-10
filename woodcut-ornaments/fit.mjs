@@ -51,6 +51,7 @@ function headingAt(f, t, a, b) {
  */
 function fitPiece(f, a, b, tol, depth, out) {
   const p0 = f(a), p1 = f(b);
+  for (const [p, t] of [[p0, a], [p1, b]]) if (!Number.isFinite(p?.x) || !Number.isFinite(p?.y)) throw new Error(`fit: the curve has no finite point at t = ${t}`);
   if (dist(p0, p1) < EPS * 1e-3) return;
   let h0 = headingAt(f, a, a, b), h1 = headingAt(f, b, a, b);
   const chord = angleOf(sub(p1, p0));
@@ -70,7 +71,7 @@ function fitPiece(f, a, b, tol, depth, out) {
       return;
     }
   }
-  if (depth > 24) { out.push(L(p0, p1)); return; }
+  if (depth > 16) { out.push(L(p0, p1)); return; } // 2^16 pieces: a curve this wild is better cut at `breaks`
   const m = (a + b) / 2;
   fitPiece(f, a, m, tol, depth + 1, out);
   fitPiece(f, m, b, tol, depth + 1, out);
