@@ -18,7 +18,7 @@
 // carry `inks: {ink, paper}` (to write inline SVG too) and `checks: () => [{name, ok, detail}]`.
 // Writes every file its target set allows into <out-dir>, checks each, exits 1 on any failure.
 import { pathLists, svgItems, boxOf, coloursOf } from './scene.mjs';
-import { sample } from './kit.mjs';
+import { segPoint } from './kit.mjs';
 import { strayOf } from './pathcheck.mjs';
 import { pixelDiff, png, done } from './render.mjs';
 import { svgFile, readSvgFile, inlineSvg, readInline } from './targets/svg.mjs';
@@ -45,7 +45,14 @@ export function flipAt(colours) {
 /** The exact geometry as an <svg> of fine polygons, `px` wide: what the file should draw. */
 export function exactSvg(items, box, px) {
   const [x, y, w, h] = box;
-  const d = paths => paths.map(p => 'M' + sample(p, 0.002).map(q => `${q.x},${q.y}`).join('L') + (p.closed ? 'Z' : '')).join('');
+  // each arc in chords that stray at most a hundredth of a pixel: a step set by its radius, so a
+  // small leaf takes a few dozen points and a sky-wide arc a few thousand
+  const e = (0.01 * w) / px;
+  const pts = p => p.segs.flatMap((s, i) => {
+    const n = s.k === 'L' ? 1 : Math.max(2, Math.ceil(Math.abs(s.da) / Math.min(0.02, 2 * Math.sqrt((2 * e) / s.r))));
+    return [...Array(n + (i === p.segs.length - 1 ? 1 : 0)).keys()].map(k => segPoint(s, k / n));
+  });
+  const d = paths => paths.map(p => 'M' + pts(p).map(q => `${q.x},${q.y}`).join('L') + (p.closed ? 'Z' : '')).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${(px * h) / w}" viewBox="${x} ${y} ${w} ${h}">${svgItems(items, { d })}</svg>`;
 }
 
