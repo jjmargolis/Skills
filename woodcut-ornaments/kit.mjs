@@ -276,8 +276,10 @@ export function pathData(paths, { decimals = 2 } = {}) {
       // half turn the centre would swing far for a small rounding
       const parts = Math.ceil(Math.abs(s.da) / (Math.PI / 2) - 1e-9);
       for (let i = 0; i < parts; i++) {
-        const da = s.da / parts, e = add(s.c, polar(s.r, s.a0 + da * (i + 1)));
-        // an arc whose radius rounds to nothing is, at this precision, a line to its end
+        const da = s.da / parts, b = add(s.c, polar(s.r, s.a0 + da * i)), e = add(s.c, polar(s.r, s.a0 + da * (i + 1)));
+        // an arc whose ends round to one point draws nothing (SVG 1.1 F.6.2 omits it), and one
+        // whose radius rounds to nothing is, at this precision, a line to its end
+        if (fmt(b.x) === fmt(e.x) && fmt(b.y) === fmt(e.y)) continue;
         d += +fmt(s.r) === 0 ? `L${fmt(e.x)},${fmt(e.y)}` : `A${fmt(s.r)},${fmt(s.r)} 0 ${Math.abs(da) > Math.PI ? 1 : 0},${da > 0 ? 1 : 0} ${fmt(e.x)},${fmt(e.y)}`;
       }
     });
