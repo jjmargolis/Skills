@@ -20,6 +20,9 @@ export function parsePathData(d) {
     else if (c === 'A') {
       let rx = num(), ry = num(); const rot = num(), fa = num(), fs = num(), q = { x: num(), y: num() };
       if (rx !== ry || rot !== 0) throw new Error('only circular arcs are expected');
+      // F.6.2: an arc to its own start point is omitted, and one of radius zero is a line
+      if (q.x === cur.x && q.y === cur.y) continue;
+      if (rx === 0) { segs.push({ k: 'L', p0: cur, p1: q }); cur = q; continue; }
       const x1p = (cur.x - q.x) / 2, y1p = (cur.y - q.y) / 2;
       const lam = (x1p * x1p + y1p * y1p) / (rx * rx);
       if (lam > 1) rx = ry = rx * Math.sqrt(lam); // F.6.6: a radius too small for the chord is scaled up
@@ -94,6 +97,7 @@ function boxOf(s) {
  */
 function nearestIndex(segs) {
   const boxes = segs.map(boxOf);
+  if (!boxes.flat().every(Number.isFinite)) throw new Error('pathcheck: a segment has a point that is not a number');
   const x0 = Math.min(...boxes.map(b => b[0])), y0 = Math.min(...boxes.map(b => b[1]));
   const w = Math.max(...boxes.map(b => b[2])) - x0, h = Math.max(...boxes.map(b => b[3])) - y0;
   const n = Math.max(1, Math.ceil(4 * Math.sqrt(segs.length))); // about 4 cells per segment along a curve
