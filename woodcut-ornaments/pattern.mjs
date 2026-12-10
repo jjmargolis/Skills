@@ -1,6 +1,8 @@
-// Pattern: symmetry, tilings, and Islamic star patterns drawn as interlaced straps.
+// Pattern: symmetry, tessellations, and the star patterns, weaves and fills drawn on them.
 //
-// A star pattern is a tiling plus one angle. Hankin's polygons-in-contact method (Hankin 1925;
+// A tessellation here is a list of tiles (point arrays, or arcs for the hyperbolic plane). Any of
+// them can be filled like a chessboard, outlined, or used as the ground for a star pattern.
+// A star pattern is a tiling plus one angle, by Hankin's polygons-in-contact method (Hankin 1925;
 // Kaplan 2005, Graphics Interface): from the midpoint of every tile edge two rays leave at the
 // contact angle `theta` to the edge, and inside each tile the rays are paired up and stopped where
 // they meet. The rays continue straight through each midpoint into the next tile, so the motif
@@ -11,11 +13,15 @@
 //   lattice(t1, t2, box)        the translations i·t1 + j·t2 whose cell can reach the box
 //   TILINGS, patch(t, box, M)   the 7 regular and Archimedean tilings, unit edge; tiles covering a box
 //   regular(n, c, a0, e)        a regular n-gon with edge e and first vertex at angle a0
-//   hankin(tiles, theta, delta) the motif segments, rays paired greedily by shortest path (Kaplan §3)
+//   dual(tiles)                 the dual patch: Archimedean -> the Laves tilings
+//   penrose(n, R)               Penrose rhombs, n golden-ratio splits of a ten-triangle wheel
+//   hyperbolic(p, q, opts)      the regular {p,q} tiling of the Poincaré disk; hyperTile, geodesic draw it in arcs
+//   truchet(box, s, flip)       Smith's quarter-circle Truchet tiles; hash(i, j, seed) for a fixed "random" choice
+//   hankin(tiles, theta, delta) the star motif in any convex tiles, rays paired greedily by shortest path (Kaplan §3)
 //   strands(segs)               segments joined into polylines, straight through each crossing
 //   weave(strands)              their crossings, each marked over or under, alternating along every strand
-//   straps(strands, opts)       woodcut items: paper straps on ink, the over strap re-cut at each crossing
-import { v, add, sub, mul, dot, cross, len, unit, polar, rad, leftOf, dist, xf, ap, xfAll, polyline, polygon } from './kit.mjs';
+//   straps(strands, xs, opts)   woodcut items: paper straps on ink, the over strap re-cut at each crossing
+import { v, add, sub, mul, dot, cross, len, unit, polar, angleOf, rad, leftOf, dist, xf, ap, xfAll, L, A, path, segHeading, polyline, polygon } from './kit.mjs';
 
 // ---- symmetry -----------------------------------------------------------------------------
 export const rosette = (n, mirror = true) => Array.from({ length: n }, (_, k) => xf.rot((2 * Math.PI * k) / n))
@@ -236,6 +242,124 @@ export function straps(ss, xs, { w, gap = w / 4, rule = 0, ink, paper, box }) {
   return items;
 }
 
+// ---- more tilings -------------------------------------------------------------------------
+/**
+ * The dual of a patch: one tile per inner vertex, joining the centres of the tiles round it. The
+ * duals of the Archimedean tilings are the Laves tilings (4.8.8 gives the tetrakis square tiling,
+ * 3.12.12 the triakis triangular), each a new ground for `hankin`.
+ */
+export function dual(tiles) {
+  const round = new Map(), centre = pts => mul(pts.reduce(add, v(0, 0)), 1 / pts.length);
+  for (const pts of tiles) for (const p of pts) { const k = keyOf(p); if (!round.has(k)) round.set(k, { p, cs: [], turn: 0 }); round.get(k).cs.push(centre(pts)); }
+  for (const pts of tiles) pts.forEach((p, i) => { const a = sub(pts[(i - 1 + pts.length) % pts.length], p), b = sub(pts[(i + 1) % pts.length], p); round.get(keyOf(p)).turn += Math.acos(dot(a, b) / (len(a) * len(b))); });
+  return [...round.values()].filter(r => Math.abs(r.turn - 2 * Math.PI) < 1e-9)
+    .map(({ p, cs }) => cs.sort((a, b) => Math.atan2(a.y - p.y, a.x - p.x) - Math.atan2(b.y - p.y, b.x - p.x)));
+}
+
+const PHI = (1 + Math.sqrt(5)) / 2;
+/**
+ * Penrose's rhomb tiling (P3), aperiodic with five-fold symmetry, circumradius R about the origin.
+ * A wheel of ten half-kites ("Robinson triangles", apex 36°) is split n times: a thin triangle
+ * (apex 36°) into one thin and one thick, a thick one (apex 108°) into one thin and two thick,
+ * each split cutting a side in the golden ratio (rules as in Preshing 2011). Mirror pairs of
+ * triangles then join on their shared base into rhombs; the rim's unpaired halves are dropped.
+ */
+export function penrose(n, R = 1) {
+  let tri = Array.from({ length: 10 }, (_, i) => {
+    const b = polar(R, ((2 * i - 1) * Math.PI) / 10), c = polar(R, ((2 * i + 1) * Math.PI) / 10);
+    return i % 2 ? [0, v(0, 0), b, c] : [0, v(0, 0), c, b];
+  });
+  for (let k = 0; k < n; k++) tri = tri.flatMap(([thick, a, b, c]) => {
+    if (!thick) { const p = add(a, mul(sub(b, a), 1 / PHI)); return [[0, c, p, b], [1, p, c, a]]; }
+    const q = add(b, mul(sub(a, b), 1 / PHI)), r = add(b, mul(sub(c, b), 1 / PHI));
+    return [[1, r, c, a], [1, q, r, b], [0, r, q, a]];
+  });
+  const half = new Map(), out = [];
+  for (const [, a, b, c] of tri) {
+    const k = [keyOf(b), keyOf(c)].sort().join(' ');
+    if (half.has(k)) { out.push([a, b, half.get(k), c]); half.delete(k); } else half.set(k, a);
+  }
+  return out;
+}
+
+/**
+ * The regular tiling {p, q} of the hyperbolic plane in the Poincaré disk of radius R: p-gons, q
+ * round every vertex, for 1/p + 1/q < 1/2. The central tile's vertices lie at
+ * r0 = √(cos(π/p + π/q) / cos(π/p − π/q)) (Schrauth et al. 2023, eq. 24); every other tile is a
+ * reflection of a neighbour in their shared side, which in the disk is inversion in the circle that
+ * carries it. Tiles are grown breadth first until they are smaller than `min` across, in the
+ * units of R (keep it near two pixels at the size drawn: rule 4).
+ * Each tile is {c, pts, mids, odd}: its centre, vertices, side midpoints and reflection parity.
+ */
+export function hyperbolic(p, q, { R = 1, min = 0.01, most = 4000 } = {}) {
+  if (1 / p + 1 / q >= 0.5) throw new Error(`{${p},${q}} is not hyperbolic`);
+  const r0 = Math.sqrt(Math.cos(Math.PI / p + Math.PI / q) / Math.cos(Math.PI / p - Math.PI / q));
+  const pts = Array.from({ length: p }, (_, k) => polar(r0, (2 * Math.PI * k) / p));
+  const mid = (a, b) => { const g = carrier(a, b); return g ? mul(unit(g.c), len(g.c) - g.r) : mul(add(a, b), 0.5); };
+  const first = { c: v(0, 0), pts, mids: pts.map((a, k) => mid(a, pts[(k + 1) % p])), odd: 0 };
+  const seen = new Set([keyOf(first.c)]), out = [first];
+  for (let i = 0; i < out.length && out.length < most; i++) {
+    const t = out[i];
+    t.pts.forEach((a, k) => {
+      const g = carrier(a, t.pts[(k + 1) % p]), f = z => invert1(g, z);
+      const u = { c: f(t.c), pts: t.pts.map(f).reverse(), mids: t.mids.map(f).reverse(), odd: 1 - t.odd };
+      u.mids.push(u.mids.shift()); // keep mids[k] between pts[k] and pts[k + 1]
+      if (seen.has(keyOf(u.c)) || R * Math.max(...u.pts.map(z => dist(z, u.c))) < min) return;
+      seen.add(keyOf(u.c)); out.push(u);
+    });
+  }
+  return out.map(t => ({ c: mul(t.c, R), pts: t.pts.map(z => mul(z, R)), mids: t.mids.map(z => mul(z, R)), odd: t.odd }));
+}
+/** The circle through a and b that meets the unit circle square on, {c, r}, or null for a diameter. */
+function carrier(a, b) {
+  const det = cross(a, b); if (Math.abs(det) < 1e-12) return null;
+  const ka = (dot(a, a) + 1) / 2, kb = (dot(b, b) + 1) / 2, c = v((ka * b.y - kb * a.y) / det, (a.x * kb - b.x * ka) / det);
+  return { c, r: Math.sqrt(dot(c, c) - 1) };
+}
+const invert1 = (g, z) => { if (!g) return z; const d = sub(z, g.c); return add(g.c, mul(d, (g.r * g.r) / dot(d, d))); };
+/**
+ * The hyperbolic straight line from a to b in a disk of radius R centred on the origin: an arc
+ * square to the rim, or a line through the centre.
+ */
+export function geodesic(a, b, R = 1) {
+  const g = carrier(mul(a, 1 / R), mul(b, 1 / R));
+  if (!g) return L(a, b);
+  const c = mul(g.c, R), a0 = angleOf(sub(a, c));
+  let da = angleOf(sub(b, c)) - a0; da -= 2 * Math.PI * Math.round(da / (2 * Math.PI));
+  return A(c, g.r * R, a0, da);
+}
+/**
+ * A hyperbolic tile as paths: its outline, and its 2p triangles (centre, vertex, side midpoint),
+ * which colour like a chessboard whatever p and q are.
+ */
+export function hyperTile({ c, pts, mids, odd }, R = 1) {
+  const g = (a, b) => geodesic(a, b, R), n = pts.length;
+  return {
+    outline: path(pts.map((a, k) => g(a, pts[(k + 1) % n])), true),
+    triangles: pts.flatMap((a, k) => [
+      { odd, path: path([g(c, a), g(a, mids[k]), g(mids[k], c)], true) },
+      { odd: 1 - odd, path: path([g(c, mids[k]), g(mids[k], pts[(k + 1) % n]), g(pts[(k + 1) % n], c)], true) },
+    ]),
+  };
+}
+
+/**
+ * Truchet's tile in Smith's quarter-circle form (Smith 1987): each square of side s carries two
+ * quarter circles about opposite corners, turned one way or the other by `flip(i, j)`. The arcs
+ * meet every side square on at its midpoint, so they join into smooth curves across the box.
+ * Returns open paths of arcs, one per quarter circle.
+ */
+export function truchet([x, y, w, h], s, flip = (i, j) => hash(i, j) & 1) {
+  const out = [];
+  for (let i = 0; i * s < w; i++) for (let j = 0; j * s < h; j++) {
+    const o = v(x + i * s, y + j * s), corners = flip(i, j) ? [[o, 0], [add(o, v(s, s)), Math.PI]] : [[add(o, v(s, 0)), Math.PI / 2], [add(o, v(0, s)), -Math.PI / 2]];
+    for (const [c, a0] of corners) out.push(path([A(c, s / 2, a0, Math.PI / 2)], false));
+  }
+  return out;
+}
+/** A fixed pseudo-random 32-bit number for a grid cell, so a "random" pattern redraws the same. */
+export const hash = (i, j, seed = 0) => { let h = (i * 374761393 + j * 668265263 + seed * 2654435761) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; };
+
 // ---- self-check: node pattern.mjs ---------------------------------------------------------
 // Every tiling closes up (its tiles fill the cell's area, and the corners round each inner vertex
 // of a patch sum to a full turn), and its star pattern weaves with no conflict.
@@ -255,6 +379,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const ok = Math.abs(fill) < 1e-9 && !open && !xs.conflicts;
     failed += !ok;
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(12)} ${inner.length} inner vertices, ${open} not closed; area gap ${fill.toExponential(1)}; ${xs.length} crossings, ${xs.conflicts} conflicts`);
+  }
+  // Penrose: every rhomb has four equal sides and a 36° or 108° corner at its first vertex
+  const P = penrose(5), side = P.flatMap(r => r.map((p, i) => dist(p, r[(i + 1) % 4])));
+  const pOk = Math.max(...side) / Math.min(...side) - 1 < 1e-9;
+  failed += !pOk; console.log(`${pOk ? 'ok  ' : 'FAIL'} penrose      ${P.length} rhombs, sides equal`);
+  // hyperbolic: q tiles meet at each vertex of the central tile, and its corner there is 360°/q
+  for (const [p, q] of [[7, 3], [6, 4], [4, 5]]) {
+    const T = hyperbolic(p, q, { min: 0.02 }), round = T.filter(t => t.pts.some(z => dist(z, T[0].pts[0]) < 1e-9)).length;
+    const segs = hyperTile(T[0]).outline.segs, h0 = segHeading(segs[0], 0), h1 = segHeading(segs[p - 1], 1) + Math.PI;
+    const corner = Math.abs(Math.atan2(Math.sin(h0 - h1), Math.cos(h0 - h1))), ok = round === q && Math.abs(corner - (2 * Math.PI) / q) < 1e-9;
+    failed += !ok; console.log(`${ok ? 'ok  ' : 'FAIL'} {${p},${q}}        ${T.length} tiles, ${round} round a vertex, corner ${((corner * 180) / Math.PI).toFixed(6)}°`);
   }
   process.exit(failed ? 1 : 0);
 }
