@@ -31,7 +31,7 @@ export function draw(ink = '#1d2a2a', paper = '#efe6d2') {
 
 Angles follow the maths frame in a y-down drawing, so a positive turn is clockwise on screen.
 
-Items paint in order. `fill` and `line` lay ink; `cut`, and `line` in the paper colour, carve back into it, which is what gives the woodcut look. A clipped group is `{clip: [paths], items: [...]}`.
+Items paint in order. The first is the paper itself, `ground(box)` from `pen`, so every target shows it. `fill` and `line` lay ink; `cut`, and `line` in the paper colour, carve back into it, which is what gives the woodcut look. A clipped group is `{clip: [paths], items: [...]}`.
 
 - **Walk it.** `new Turtle(p, heading).line(d).arc(r, turn).arcTo(q)` keeps every arc starting in the current heading, so the chain is tangent at every join by construction.
 - **Join at a tangent.** `arcFromTangent(p, heading, q)` and `arcToTangent(p, q, heading)` give the one arc that leaves or arrives in a given direction; `biarc(p0, h0, p1, h1)` meets both a start and an end direction; `segHeading(seg, t)` reads the direction to hand on; `arcSag(p, q, sag)` is the arc for a known bulge.
@@ -43,6 +43,15 @@ Items paint in order. `fill` and `line` lay ink; `cut`, and `line` in the paper 
 - **Flow and scatter.** `streamlines(field, region, {spacing})` fills a shape with evenly spaced lines that follow a direction field (`along`, `around`, `radial`, or `levelOf(f)` for contours of any height or shading f); `scatter(region, spacing)` places marks evenly at a density. Either spacing can be a function of position, which is how a field carries tone.
 - **A subject in depth is modelled in 3D** (`space.mjs`): points and curves in real units, drawn through a camera, so every member lands where the model puts it.
 - **Model in real units.** Build the subject from its real measurements, then place it with one transform (`xf.compose`, `xf.basis`).
+
+## Weight
+
+A drawing is read at its real size and shipped as a file, so its weight is part of the design. `stats(items).kb` gives the path data in KB; a full scene sits well under 200 KB.
+
+- **Fill what is wide, stroke what is thin.** A filled band costs about ten times a stroked line; a twig, a hatch or a leaf mark is a stroke.
+- **A texture mark is a few bytes**: one short stroke or one arc. A filled leaf repeated a thousand times reads as bubble wrap and weighs a megabyte.
+- **Grow lines inside the shape they fill.** Run `streamlines` on the region itself, never on the frame and then clip: clipped lines cost the same and draw nothing.
+- **Fit to the real size**: a tolerance of a tenth of a pixel there; finer only adds points.
 
 ## Rules
 

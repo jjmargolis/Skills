@@ -52,7 +52,10 @@ function headingAt(f, t, a, b) {
 function fitPiece(f, a, b, tol, depth, out) {
   const p0 = f(a), p1 = f(b);
   for (const [p, t] of [[p0, a], [p1, b]]) if (!Number.isFinite(p?.x) || !Number.isFinite(p?.y)) throw new Error(`fit: the curve has no finite point at t = ${t}`);
-  if (dist(p0, p1) < EPS * 1e-3) return;
+  if (dist(p0, p1) < EPS * 1e-3) { // a closed curve comes home: fit its two halves
+    if (b - a > 1e-6 && depth < 2) { fitPiece(f, a, (a + b) / 2, tol, depth + 1, out); fitPiece(f, (a + b) / 2, b, tol, depth + 1, out); }
+    return;
+  }
   let h0 = headingAt(f, a, a, b), h1 = headingAt(f, b, a, b);
   const chord = angleOf(sub(p1, p0));
   h0 ??= chord; h1 ??= chord;
@@ -132,7 +135,7 @@ export function band(p, w, tol = 0.05) {
   const back = right.map(s => (s.k === 'L' ? L(s.p1, s.p0) : A(s.c, s.r, s.a0 + s.da, -s.da))).reverse();
   const cap = s => {
     const { p: q, h } = at(s), r = w(s) / 2;
-    if (r < 1e-9) return [];
+    if (r < tol / 4) return []; // a cap thinner than the tolerance is a point
     return s === 1 ? [A(q, r, h + Math.PI / 2, -Math.PI)] : [A(q, r, h - Math.PI / 2, -Math.PI)];
   };
   return path([...left, ...cap(1), ...back, ...cap(0)], true);
@@ -167,7 +170,8 @@ export const curves = {
    * between close points). For an outline read off a reference: a silhouette, a wire, a ridge.
    */
   through: (pts, closed = false) => {
-    const P = closed ? [pts.at(-1), ...pts, pts[0], pts[1]] : [pts[0], ...pts, pts.at(-1)];
+    // an open curve's ends are padded by reflection: a repeated end point would make a zero-length knot
+    const P = closed ? [pts.at(-1), ...pts, pts[0], pts[1]] : [sub(mul(pts[0], 2), pts[1]), ...pts, sub(mul(pts.at(-1), 2), pts.at(-2))];
     const n = closed ? pts.length : pts.length - 1;
     return t => {
       const x = Math.min(n, Math.max(0, t * n)), i = Math.min(n - 1, Math.floor(x)), u = x - i;

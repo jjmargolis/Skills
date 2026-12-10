@@ -109,6 +109,7 @@ function nearestIndex(segs) {
   let stamp = 0;
   const ni = ci(x0 + w), nj = cj(y0 + h);
   return q => {
+    if (!Number.isFinite(q.x) || !Number.isFinite(q.y)) throw new Error('pathcheck: a written path has a point that is not a number');
     stamp++;
     const qi = ci(q.x), qj = cj(q.y);
     let m = Infinity;
@@ -138,7 +139,8 @@ export function strayOf(d, exact, step = 0.01) {
   subs.forEach((s, k) => {
     const e = exact[k].segs;
     worst = Math.max(worst, far(s, e), far(e, s));
-    if (Math.sign(shoelace(s)) !== Math.sign(shoelace(e))) turns = false;
+    // which way a shape turns is a property of closed outlines; an open stroke's area depends on the origin
+    if (exact[k].closed && Math.sign(shoelace(s)) !== Math.sign(shoelace(e))) turns = false;
   });
   return { worst, turns, subpaths: subs.length };
 }
