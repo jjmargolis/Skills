@@ -93,14 +93,23 @@ export function streamlines(field, region, { spacing = 8, test = 0.5, step, tol 
   minLen ??= 2 * (sMin ?? 4);
   const g = grid(sMin ?? 4), lines = [], queue = [];
   const inside = q => insideRegion(q, region);
-  const start = seeds ?? (() => {
-    // the first seed: the region's first point that is inside, nudged in
-    for (const p of region) for (const s of p.segs) { const a = s.k === 'L' ? s.p0 : add(s.c, polar(s.r, s.a0 + s.da / 2)); for (const q of [a]) { const c = mul(add(q, region[0].segs[0].k === 'L' ? region[0].segs[0].p1 : q), 0.5); if (inside(c)) return [c]; } }
-    return [];
-  })();
-  queue.push(...start);
+  queue.push(...(seeds ?? []));
+  // when the lines grown from neighbours run out, the next seed is the next grid point (one
+  // spacing apart over the region's box) that is inside and clear of every line so far
+  const grid0 = [];
+  {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of region) for (const s of p.segs) for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const q = s.k === 'L' ? add(s.p0, mul(sub(s.p1, s.p0), t)) : add(s.c, polar(s.r, s.a0 + s.da * t));
+      x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y);
+    }
+    const g0 = sMin ?? Math.max(1, Math.min(x1 - x0, y1 - y0) / 40);
+    for (let y = y0 + g0 / 2; y < y1; y += g0) for (let x = x0 + g0 / 2; x < x1; x += g0) grid0.push(v(x, y));
+  }
+  let gi = 0;
   let tag = 0;
-  while (queue.length) {
+  for (;;) {
+    if (!queue.length) { while (gi < grid0.length && !inside(grid0[gi])) gi++; if (gi >= grid0.length) break; queue.push(grid0[gi++]); }
     const seed = queue.shift();
     if (!inside(seed) || g.near(seed, spacingAt(spacing, seed) * 0.99)) continue;
     const id = ++tag;
