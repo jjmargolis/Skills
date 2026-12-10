@@ -1,5 +1,14 @@
 // Parts: the motifs ornaments are assembled from. Every one returns kit paths (lines and arcs),
 // in a y-down frame, with no colour; scene.mjs turns paths into inked items.
+//
+//   swell lozenge sunRays smallSun leaf sprig grapes tendril palmate rinceau loops   ornament
+//   tree(base, heading, opts)   a branching tree or bough: limbs as filled bands, thin wood as
+//                               stroked lines by width, every fork tangent to its parent
+//   marks(points, opts)         short arcs at given points: foliage, grass, ripples, a field of
+//                               texture at a few bytes a mark (place the points with field.scatter)
+//   frond(base, heading, length, opts)   a fern frond: a curling stem with paired leaflets
+import { band } from './fit.mjs';
+import { rng } from './field.mjs';
 import {
   v, add, sub, mul, polar, rad, lerp, leftOf, TAU,
   L, A, arcThrough, arcFromTangent, arcToTangent, arcSag, segEnd, segHeading,
@@ -133,4 +142,70 @@ export function loops(p0, rs, { alt = true, gap = 1.9, lead = 3, tail = 5, curl 
   t.line(tail);
   for (let k = 0; k < 7; k++) t.arc(curl * 0.74 ** k, rad(-86));
   return t.path(false);
+}
+
+/**
+ * A tree, or one bough of one. Each branch is walked as a few arcs from its parent's end, leaving
+ * in the parent's own heading (so every fork is tangent) and bending by up to `bend` per arc,
+ * pulled towards `up` by `lean`. At its end it forks in two: a leader that carries on near its
+ * heading and a side branch turned out by about `spread`, alternately left and right. Widths
+ * keep Leonardo's rule, the parent's width squared equal to the sum of its children's, split by
+ * `share`. Lengths shrink by `ratio` each fork.
+ * Returns {limbs: closed band outlines to fill, strokes: [{w, paths}] thinner wood grouped by
+ * width (one stroked item each), tips: [{p, h}] the branch ends, for buds or leaves}.
+ */
+export function tree(base, heading, {
+  length = 100, width = 12, depth = 6, ratio = 0.72, spread = rad(32), bend = rad(10),
+  up = -Math.PI / 2, lean = 0.15, share = 0.62, arcs = 3, fill = 2, seed = 1, tol = 0.1,
+} = {}) {
+  const rand = rng(seed), limbs = [], thin = new Map(), tips = [];
+  // a branch: `first` is the turn of its first arc, which carries a side branch out of the fork
+  const grow = (p, h, len, w, d, side, first) => {
+    const t = new Turtle(p, h);
+    for (let i = 0; i < arcs; i++) {
+      let pull = up - t.h; pull = Math.atan2(Math.sin(pull), Math.cos(pull));
+      const turn = (i === 0 ? first : 0) + (rand() - 0.5) * 2 * bend + (lean * pull) / arcs;
+      if (Math.abs(turn) < 1e-6) t.line(len / arcs); else t.arc(len / arcs / Math.abs(turn), turn);
+    }
+    const stem = t.path(false), wEnd = w * Math.sqrt(share);
+    if (w >= fill) limbs.push(band(stem, s => w + (wEnd - w) * s, tol));
+    else { const k = Math.max(0.25, Math.round(w * 4) / 4); (thin.get(k) ?? thin.set(k, []).get(k)).push(stem); }
+    if (d <= 0) { tips.push({ p: t.p, h: t.h }); return; }
+    // leader and side branch: wl^2 + ws^2 = wEnd^2 / share = w^2 (Leonardo's rule at the fork)
+    const wl = wEnd, ws = w * Math.sqrt(1 - share), s = side * (0.75 + 0.5 * rand());
+    grow(t.p, t.h, len * ratio, wl, d - 1, -side, -s * spread * 0.25);
+    grow(t.p, t.h, len * ratio * (0.65 + 0.35 * rand()), ws, d - 1 - (rand() < 0.2 ? 1 : 0), -side, s * spread);
+  };
+  grow(base, heading, length, width, depth, 1, 0);
+  return { limbs, strokes: [...thin].map(([w, paths]) => ({ w, paths })), tips };
+}
+
+/**
+ * Marks: one short arc at each point, `size` long, bulging by `bend` of its length, turned to
+ * `dir(p)` (an angle, or p -> angle) give or take `jitter`. A leaf, a blade of grass, a ripple:
+ * stroke them, a few bytes each. `size` may be p -> length, so marks grow towards the viewer.
+ */
+export function marks(points, { size = 6, bend = 0.25, dir = 0, jitter = rad(25), seed = 1 } = {}) {
+  const rand = rng(seed), at = f => (typeof f === 'function' ? f : () => f);
+  const S = at(size), D = at(dir);
+  return points.map(p => {
+    const h = D(p) + (rand() - 0.5) * 2 * jitter, l = S(p) * (0.75 + 0.5 * rand()), d = polar(l / 2, h);
+    return open([arcSag(sub(p, d), add(p, d), (rand() < 0.5 ? 1 : -1) * bend * l)]);
+  });
+}
+
+/**
+ * A fern frond: a stem that curls by `curl` over its length, with leaflets in opposite pairs
+ * longest a third of the way up, set at `angle` to the stem and leaning towards the tip.
+ * Returns {stem, blades} (blades are vesica leaves, as `leaf`).
+ */
+export function frond(base, heading, length, { n = 14, curl = rad(50), angle = rad(58), pinna = 0.3, fat = 0.13, from = 0.1 } = {}) {
+  const k = Math.abs(curl) < 1e-6 ? 1e-6 * (Math.sign(curl) || 1) : curl; // near-straight stems stay an arc
+  const stem = new Turtle(base, heading).arc(Math.abs(length / k), k).path(false), s0 = stem.segs[0], blades = [];
+  for (let i = 0; i < n; i++) {
+    const u = from + ((1 - from) * i) / n, a = s0.a0 + s0.da * u, p = add(s0.c, polar(s0.r, a));
+    const h = a + (Math.sign(s0.da) * Math.PI) / 2, len = length * pinna * (1 - u) ** 0.8 * Math.min(1, (u + 0.1) / 0.4);
+    for (const side of [1, -1]) blades.push(leaf(p, h + side * angle, len, fat).blade);
+  }
+  return { stem, blades };
 }
