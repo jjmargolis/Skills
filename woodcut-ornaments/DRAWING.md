@@ -50,6 +50,7 @@ A drawing is read at its real size and shipped as a file, so its weight is part 
 
 - **Fill what is wide, stroke what is thin.** A filled band costs about ten times a stroked line; a twig, a hatch or a leaf mark is a stroke.
 - **A texture mark is a few bytes**: one short stroke or one arc. A filled leaf repeated a thousand times reads as bubble wrap and weighs a megabyte.
+- **Cut a busy mass out of one dark ground.** Undergrowth, water or a crowd is a single filled shape with motifs cut from it in paper; the ground costs one path and the cuts carry the detail.
 - **Grow lines inside the shape they fill.** Run `streamlines` on the region itself, never on the frame and then clip: clipped lines cost the same and draw nothing.
 - **Fit to the real size**: a tolerance of a tenth of a pixel there; finer only adds points.
 
