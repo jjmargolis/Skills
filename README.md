@@ -23,6 +23,10 @@ Charts made with voronoi-treemap are in [charts/](charts/): 2026 midterm donors,
 
 [drawings/woodshed](drawings/woodshed/) is a finished woodcut-ornaments project, kept outside the skill: a launcher icon and UI fleurons for a phone app, from first cutsheet to shipped files.
 
+[drawings/kiss](drawings/kiss/) holds five takes on Munch's etching *The Kiss* (1895), each a single file of lines and arcs drawn with woodcut-ornaments:
+
+![Five woodcut takes on Munch's The Kiss: white-line, cross-contour hoops, line alone, echoed contours, bodies built from limbs](drawings/kiss/kiss-grid.png)
+
 Packaged copies of carovision and one-pager, ready to upload to the Claude account, are in [dist/](dist/).
 
 ## License
