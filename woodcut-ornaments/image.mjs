@@ -15,6 +15,9 @@
 //   img.masses(level, {blur, tol, minArea})   the region where the tone, blurred, is over level:
 //                                      the photo's darks as closed kit paths, fitted. Blur is
 //                                      the simplifying: the larger it is, the fewer, rounder the shapes
+//   img.by((r, g, b) => k)             the same questions of another channel, k 0..1 from colour
+//                                      (each 0..1). A figure often parts from its ground by hue, not
+//                                      value: skin against a dark blue room is (r - b) > 0.15
 //
 // Blur, spread and minArea are in frame units. Read the image at the size the drawing needs:
 // a few hundred px is plenty for masses and directions.
@@ -56,10 +59,10 @@ export async function readImage(file, box, { px = 400 } = {}) {
   const [bx, by, bw, bh] = box, W = px, H = Math.round((px * bh) / bw);
   // the browser decode is the slow part (seconds), so each read is kept in the temp folder
   const st = statSync(file), dir = join(tmpdir(), 'woodcut-image');
-  const cached = join(dir, createHash('sha1').update(`${file} ${st.mtimeMs} ${st.size} ${W} ${H}`).digest('hex') + '.f32');
-  let lum;
-  if (existsSync(cached)) { const b = readFileSync(cached); lum = Array.from(new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length))); }
-  else lum = await decode();
+  const cached = join(dir, createHash('sha1').update(`rgb ${file} ${st.mtimeMs} ${st.size} ${W} ${H}`).digest('hex') + '.f32');
+  let rgb;
+  if (existsSync(cached)) { const b = readFileSync(cached); rgb = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); }
+  else rgb = Float32Array.from(await decode());
   async function decode() {
   const url = `data:${mime[extname(file).toLowerCase()] ?? 'image/jpeg'};base64,${readFileSync(file).toString('base64')}`;
   const browser = await chromium.launch(), page = await browser.newPage();
@@ -68,7 +71,7 @@ export async function readImage(file, box, { px = 400 } = {}) {
     const ctx = Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d');
     ctx.drawImage(img, 0, 0, W, H);
     const d = ctx.getImageData(0, 0, W, H).data, out = [];
-    for (let i = 0; i < W * H; i++) out.push((0.299 * d[4 * i] + 0.587 * d[4 * i + 1] + 0.114 * d[4 * i + 2]) / 255);
+    for (let i = 0; i < W * H; i++) out.push(d[4 * i] / 255, d[4 * i + 1] / 255, d[4 * i + 2] / 255);
     return out;
   }, [url, W, H]);
   await browser.close();
@@ -76,8 +79,18 @@ export async function readImage(file, box, { px = 400 } = {}) {
   writeFileSync(cached, Buffer.from(Float32Array.from(out).buffer));
   return out;
   }
+  const lum = Float32Array.from({ length: W * H }, (_, i) => 0.299 * rgb[3 * i] + 0.587 * rgb[3 * i + 1] + 0.114 * rgb[3 * i + 2]);
   const sorted = [...lum].sort((a, b) => a - b), lo = sorted[Math.floor(0.02 * lum.length)], hi = sorted[Math.floor(0.98 * lum.length)];
   const tone = Float32Array.from(lum, b => 1 - Math.min(1, Math.max(0, (b - lo) / (hi - lo || 1))));
+  const img = fields(tone, W, H, box);
+  // another channel of the same photo: key(r, g, b) -> 0..1, each 0..1, read as the tone is
+  img.by = key => fields(Float32Array.from({ length: W * H }, (_, i) => key(rgb[3 * i], rgb[3 * i + 1], rgb[3 * i + 2])), W, H, box);
+  return img;
+}
+
+/** The questions a drawing asks of one channel of a photo, `tone` a W x H grid laid over `box`. */
+function fields(tone, W, H, box) {
+  const [bx, by, bw] = box;
   const unit = bw / W; // frame units per image pixel
   const cache = new Map();
   const blurred = r => { const k = Math.round(r / unit); if (!cache.has(k)) cache.set(k, blurGrid(tone, W, H, k / 2)); return cache.get(k); };
