@@ -579,55 +579,65 @@ block depends on the font and the renderer and is not proved. Two facts
 support the model: the width of a line scales linearly with font size for an
 outline font, and the largest inked line height measured over test strings
 with accents and descenders is $1.163f<\kappa f$. The model is not exact,
-however. I rendered each chart and compared the renderer's ink box of every
-label line with its cell:
+however. I drew each chart to SVG and to PDF and took, for every label line
+inside the disc, the exact outline extent of its glyphs at the baseline
+position the renderer used, then compared that ink box with the line's cell
+(\texttt{verify.py}; no rasterisation is involved):
 
 \begin{center}
-\begin{tabular}{@{}lrrr@{}}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
- & Label lines & Ink outside cell & Least clearance \\
+ & Label lines & Ink outside cell & \multicolumn{2}{c}{Least clearance} \\
+ & & & SVG & PDF \\
 \midrule
-Donors & 160 & 0 & 0.94\,pt \\
-Donors, with images & 155 & 0 & 1.00\,pt \\
-Budget FY2025 & 86 & 0 & 1.00\,pt \\
-Debt holders & 124 & 0 & 0.61\,pt \\
+Donors & 160 & 0 & 1.43\,pt & 1.43\,pt \\
+Budget FY2025 & 86 & 0 & 1.48\,pt & 1.47\,pt \\
+Debt holders & 144 & 0 & 1.55\,pt & 1.56\,pt \\
+Government accounts & 79 & 0 & 1.54\,pt & 1.53\,pt \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \noindent
-The block is $1.5$\,pt clear of every edge by Theorem~\ref{thm:label}, so the
-ink overshoots the block by up to about $0.9$\,pt. The padding absorbs this:
-in every measured case all ink is inside the cell. That is a measurement on
-four renderings, not a theorem.
+The block is $1.5$\,pt clear of every edge by Theorem~\ref{thm:label}. The ink
+comes at most $0.07$\,pt closer to an edge than that, so all ink is at least
+$1.4$\,pt inside its cell. That is a measurement on eight renderings, not a
+theorem. A raster image (the PNG) can spread antialiased pixels a fraction of a
+pixel further; at 300\,dpi a pixel is $0.24$\,pt, well inside the margin.
 
 \section{Numerical verification}\label{sec:numerics}
 
-The three charts were laid out again and every polygon was checked with
-\emph{Shapely}, a geometry library that shares no code with the program. Areas
-are fractions of $\area(\Omega)$.
+The charts were laid out again and every polygon was checked with
+\emph{Shapely}, a geometry library that shares no code with the program
+(\texttt{verify.py} reproduces every figure below). Areas are fractions of
+$\area(\Omega)$. The debt chart folds each program's funds under \$5\,bn into
+one cell; the fourth column lays out all 143 government accounts unfolded
+(\texttt{government-accounts.csv}, grouped by program) as a stress test of
+siblings whose values differ by six orders of magnitude.
 
 \begin{center}
-\begin{tabular}{@{}lrrr@{}}
+\small
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
- & Donors & Budget FY2025 & Debt holders \\
+ & Donors & Budget & Debt & Gov.\ accounts \\
+ & & FY2025 & holders & unfolded \\
 \midrule
-Leaves & 50 & 53 & 189 \\
-Largest number of children of one node & 23 & 9 & 143 \\
-Largest value ratio among siblings & 22 & 290 & $4.4\times10^{6}$ \\
-Non-convex cells & 0 & 0 & 0 \\
-Largest part of a child outside its parent & $7\times10^{-18}$ & $3\times10^{-18}$ & $1\times10^{-18}$ \\
-Largest overlap of two siblings & $2\times10^{-17}$ & $5\times10^{-18}$ & $7\times10^{-18}$ \\
-Largest $\lvert\sum\text{children}-\text{parent}\rvert$ & $5\times10^{-16}$ & $8\times10^{-16}$ & $7\times10^{-16}$ \\
-Largest leaf error $\max_\ell\lvert\delta(\ell)\rvert$ & $2.8\times10^{-4}$ & $2.3\times10^{-4}$ & $2.4\times10^{-4}$ \\
-Largest internal-node error $\max_u\lvert\delta(u)\rvert$ & $1.5\times10^{-4}$ & $4.5\times10^{-5}$ & $2.4\times10^{-4}$ \\
+Leaves & 50 & 53 & 101 & 143 \\
+Largest number of children of one node & 23 & 9 & 13 & 62 \\
+Largest value ratio among siblings & 22 & 290 & $1.2\times10^{3}$ & $1.4\times10^{6}$ \\
+Non-convex cells & 0 & 0 & 0 & 0 \\
+Largest part of a child outside its parent & $7\times10^{-18}$ & $3\times10^{-18}$ & $4\times10^{-18}$ & $4\times10^{-18}$ \\
+Largest overlap of two siblings & $2\times10^{-17}$ & $5\times10^{-18}$ & $2\times10^{-17}$ & $3\times10^{-17}$ \\
+Largest $\lvert\sum\text{children}-\text{parent}\rvert$ & $5\times10^{-16}$ & $8\times10^{-16}$ & $5\times10^{-16}$ & $7\times10^{-16}$ \\
+Largest leaf error $\max_\ell\lvert\delta(\ell)\rvert$ & $2.8\times10^{-4}$ & $2.3\times10^{-4}$ & $2.6\times10^{-4}$ & $1.5\times10^{-4}$ \\
+Largest internal-node error $\max_u\lvert\delta(u)\rvert$ & $1.5\times10^{-4}$ & $4.5\times10^{-5}$ & $2.4\times10^{-4}$ & $2.4\times10^{-6}$ \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \noindent
 The last two rows illustrate Theorem~\ref{thm:additive}: the error at
-internal nodes does not exceed the error at the leaves (they coincide in the third column because one node there has a single leaf). All leaf errors are
+internal nodes does not exceed the error at the leaves. All leaf errors are
 below the certified bound $10^{-3}$, i.e.\ every cell's area is within
 $0.1\%$ of proportional.
 
