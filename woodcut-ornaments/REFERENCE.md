@@ -16,6 +16,8 @@ A drawing from a photo captures its essence: the light, the weight, the mood, an
 - `img.masses(level, {blur})`: the photo's darks over `level` as closed regions. The blur is the simplifying: at a blur of 2 to 4 % of the frame width, a photo becomes the few masses its picture is built on. Use it for the first design, then decide what to keep.
 - `img.direction({blur, spread, calm, firm})`: the way the photo's lines run at each point (with `img.coherence(p)`, how clearly). Hand it to `streamlines` so cut lines follow the grain of a cloud, a nebula, a field of grass. Always give it a `calm` direction (horizontal for a sky or water, `around` a head, the axis of a limb): where the photo has no clear grain, as on skin and flat sky, the raw field swirls into whorls. A face reads better from lines that follow its form as you construct it than from the photo's grain.
 - `img.tone(p, blur)`: the tone at a point, for line spacing or width.
+- `img.by((r, g, b) => k)`: the same three questions of a colour channel. Trace a figure by what parts it from its ground: skin against a blue room is hue, not value. Its masses are the true outline, so contours are measured, never guessed; its direction runs along the limbs.
+- One blurred mask is a dome whose level lines (`levelOf`) run parallel to the outline at every distance: hatching that wraps the form inside, echoes of it outside.
 
 These are evidence, not the drawing. All three at full detail is a photo filter: choose where the photo's own grain is worth following and where a flat mass, a ruled ground or a constructed member says more.
 
