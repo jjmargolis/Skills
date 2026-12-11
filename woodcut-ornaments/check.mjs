@@ -10,14 +10,17 @@
 //      reaches half the smallest brightness gap between the drawing's colours.
 //   3. Composition. Whatever the design itself must satisfy, as {name, ok, detail} checks.
 //
-//   node check.mjs <module.mjs> <export> <out-dir> [--px 864] [--tol units]
+//   node check.mjs <module.mjs> <export> <out-dir> [--px 864] [--tol units] [--see 360,64,40]
+//
+// Also writes preview.png: the drawing side by side at each width in --see, so a run looks at
+// its picture at the size it will be used without a render script of its own.
 //
 // <export> names a drawing in <module.mjs>, or a function returning one: {items, w, h} or
 // {items, box}, or an adaptive icon {layers: {background, foreground, monochrome}} (or the
 // bare layers). It may
 // carry `inks: {ink, paper}` (to write inline SVG too) and `checks: () => [{name, ok, detail}]`.
 // Writes every file its target set allows into <out-dir>, checks each, exits 1 on any failure.
-import { pathLists, svgItems, boxOf, coloursOf } from './scene.mjs';
+import { pathLists, svgItems, boxOf, coloursOf, drawingSvg } from './scene.mjs';
 import { segPoint } from './kit.mjs';
 import { strayOf } from './pathcheck.mjs';
 import { pixelDiff, png, done } from './render.mjs';
@@ -100,7 +103,7 @@ export function checkComposition(checks = []) {
 }
 
 /** Write every target a drawing allows into `dir` and check each file. */
-export async function writeAndCheck(f, name, dir, { px = 864, tol = null, about = [] } = {}) {
+export async function writeAndCheck(f, name, dir, { px = 864, tol = null, about = [], see = [360, 64, 40] } = {}) {
   mkdirSync(dir, { recursive: true });
   const results = [];
   const put = (file, text) => { writeFileSync(join(dir, file), text); return text; };
@@ -130,21 +133,26 @@ export async function writeAndCheck(f, name, dir, { px = 864, tol = null, about 
     }
     text = put(`${name}.xml`, vectorDrawableOf(f, { dp: box[2], about }));
     results.push(await checkFile({ label: `${name}.xml`, text, items, box, read: readVectorDrawable, tol, px }));
+    if (see.length) {
+      const g = 16, w = see.reduce((a, b) => a + b + g, g), h = (Math.max(...see) * box[3]) / box[2] + 2 * g;
+      await png(`<!doctype html><html><body style="margin:0;background:#9a968c;padding:${g}px;display:flex;gap:${g}px;align-items:flex-start;width:${w - 2 * g}px">${see.map(s => drawingSvg(f, s)).join('')}</body></html>`, join(dir, 'preview.png'), { width: w, height: Math.ceil(h) });
+      results.push({ lines: [`preview.png: the drawing at ${see.join(', ')} px`], fail: [] });
+    }
   }
   if (f.checks) results.push(checkComposition(f.checks()));
   return { lines: results.flatMap(r => r.lines), fail: results.flatMap(r => r.fail) };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const args = process.argv.slice(2), opt = k => { const i = args.indexOf(`--${k}`); return i < 0 ? undefined : +args.splice(i, 2)[1]; };
-  const px = opt('px') ?? 864, tol = opt('tol') ?? null;
+  const args = process.argv.slice(2), raw = k => { const i = args.indexOf(`--${k}`); return i < 0 ? undefined : args.splice(i, 2)[1]; }, opt = k => { const r = raw(k); return r === undefined ? undefined : +r; };
+  const px = opt('px') ?? 864, tol = opt('tol') ?? null, see = raw('see')?.split(',').filter(Boolean).map(Number);
   const [file, name, dir] = args;
-  if (!dir) { console.error('usage: node check.mjs <module.mjs> <export> <out-dir> [--px 864] [--tol units]'); process.exit(2); }
+  if (!dir) { console.error('usage: node check.mjs <module.mjs> <export> <out-dir> [--px 864] [--tol units] [--see 360,64,40]'); process.exit(2); }
   const x = (await import(pathToFileURL(resolve(file)).href))[name];
   if (x === undefined) { console.error(`${file} has no export "${name}"`); process.exit(2); }
-    const got = typeof x === 'function' ? x() : x;
+  const got = typeof x === 'function' ? x() : x;
   const f = got.background && got.foreground ? { layers: got } : got; // bare layers are an icon
-  const { lines, fail } = await writeAndCheck(f, name, dir, { px, tol });
+  const { lines, fail } = await writeAndCheck(f, name, dir, { px, tol, ...(see && { see }) });
   await done();
   for (const l of lines) console.log(l);
   console.log(fail.length ? `FAILED: ${fail.join('; ')}` : 'all checks passed');
