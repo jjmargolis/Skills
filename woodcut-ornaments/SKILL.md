@@ -1,6 +1,6 @@
 ---
 name: woodcut-ornaments
-description: Draw anything in a two-ink woodcut style by writing it as math (an object, a building, an ornament, a star pattern, an icon, a scene from a photo), every outline an exact chain of straight lines and circular arcs computed in code, never generated. Draws six independent takes on one cutsheet, iterates on the person's pick, then exports SVG, inline SVG or Android VectorDrawable. Use when asked to draw, sketch, or make an icon, mark, fleuron, pattern or illustration in a woodcut, engraved or letterpress look.
+description: Draw anything in a two-ink woodcut style by writing it as math (an object, a building, an ornament, a star pattern, an icon, a scene from a photo), every outline an exact chain of straight lines and circular arcs computed in code, never generated. Draws six independent takes on one cutsheet, iterates on the person's pick, then exports SVG, inline SVG or Android VectorDrawable. Use when asked to draw, sketch, or make an icon, mark, fleuron, pattern or illustration in a woodcut, engraved or letterpress look, or when asked for woodchip (this skill's nickname).
 ---
 
 # Woodcut ornaments
@@ -49,7 +49,7 @@ Write the settled brief to `brief.md` in the project folder. It is the one promp
 
 Fork after the brief, before any geometric choice: six runs of one brief give six readings of the subject; forking later gives six tweaks of one idea. Start six subagents in parallel (the Agent tool), each with the same instructions and none able to see the others:
 
-> Read `brief.md`, `DRAWING.md`, the headers of `kit.mjs` and `scene.mjs`, and the header of each module the brief's Layers line names (and `REFERENCE.md` if it names Reference). Make your own reading: write the one idea and the masses at the top of your file, then draw the subject from its construction, in real units, placed with one transform. Write `panel-N.mjs` exporting `draw(ink, paper)` that returns a drawing with `inks` set. Run `node check.mjs panel-N.mjs draw out/N` and fix anything that fails. Reply with one line on your idea and its `stats`, and, where the drawing names `regions`, its mean tone error from `values.mjs`.
+> Read `brief.md`, `DRAWING.md`, the headers of `kit.mjs` and `scene.mjs`, and the header of each module the brief's Layers line names (and `REFERENCE.md` if it names Reference). Make your own reading: write the one idea and the masses at the top of your file, then draw the subject from its construction, in real units, placed with one transform. Write `panel-N.mjs` exporting `draw(ink, paper)` that returns a drawing with `inks` set. Run `node check.mjs panel-N.mjs draw out/N`, fix anything that fails, and look at `out/N/preview.png` (the drawing at 360, 64 and 40 px; set other widths with `--see`). Reply with one line on your idea and its `stats`, and, where the drawing names `regions`, its mean tone error from `values.mjs`.
 
 The brief carries the research, so no run repeats it. Where subagents are not available, draw the six one after another, each finished before looking at the others, and say they are not fully independent.
 
@@ -75,7 +75,7 @@ The person answers with a code and comments ("A4, lighter deck, all else the sam
 node check.mjs drawing.mjs draw out/
 ```
 
-writes every file the drawing allows and checks each one; it exits 1 on any failure, and only what it passes ships.
+writes every file the drawing allows and checks each one, plus `preview.png` at the widths in `--see`; it exits 1 on any failure, and only what it passes ships.
 
 | Target | Writer | Checked against |
 |---|---|---|
