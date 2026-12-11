@@ -1,6 +1,6 @@
 # Proof: who holds the US federal debt
 
-This file records the checks behind `debt.png` and `debt.svg`. The layout method and its proofs are in [voronoi-treemap/PROOF.md](../../voronoi-treemap/PROOF.md).
+This file records the checks behind `debt.png` and `debt.svg`. The layout method and its proofs are in [voronoi-treemap/PROOF.pdf](../../voronoi-treemap/PROOF.pdf).
 
 ## Data reconciles to the published total
 

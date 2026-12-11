@@ -1,6 +1,6 @@
 # Proof: 2026 midterm donors
 
-This file records the checks behind `donors.png` and `donors.svg`. The layout method and its proofs are in [voronoi-treemap/PROOF.md](../../voronoi-treemap/PROOF.md).
+This file records the checks behind `donors.png` and `donors.svg`. The layout method and its proofs are in [voronoi-treemap/PROOF.pdf](../../voronoi-treemap/PROOF.pdf).
 
 ## Data
 
