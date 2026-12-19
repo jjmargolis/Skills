@@ -89,5 +89,3 @@ Each file is checked three ways: every outline, read back by an independent pars
 Where a file must draw the same everywhere (launcher icons, themed layers), finish as **plain fills**: every item a filled shape, built with `region.mjs` (strings and channels subtracted, openings as holes), nothing stroked, painted over or clipped.
 
 The written files go wherever they are used; the drawing code stays in the project. Mark each output as written by code and say where it is rewritten (`about`).
-
-Worked projects live outside the skill, in `drawings/<name>/` of jjmargolis/Skills (the Woodshed launcher icon and fleurons).

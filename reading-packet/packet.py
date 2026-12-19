@@ -5,22 +5,22 @@ The manifest is a TOML file:
 
     title = "Packet title"
     subtitle = "One line under the title"
-    date = "2026-11-17"
+    date = "2026-01-15"
     source_dir = "src"            # relative to the manifest; optional
     output = "packet.pdf"         # relative to the manifest; optional
     image_dpi = 150               # downsample images above this; optional
 
     [pace]                        # pages read per hour, by kind; optional
-    standard = 25
-    guide = 40
     math = 12
+    guide = 40
+    paper = 15
 
     [[reading]]
     title = "Introduction to Probability, Chapter 1"
     source = "Textbook, chapter 1"
     file = "textbook.pdf"
     pages = "1-12"                # PDF page numbers, 1-based; "all" for the whole file
-    kind = "standard"             # key into [pace]
+    kind = "math"                 # key into [pace]
     why = "Why this reading matters."
     link = "https://..."
     note = "Optional caveat shown on the divider page."

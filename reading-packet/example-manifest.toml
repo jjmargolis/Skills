@@ -1,0 +1,40 @@
+title = "An introduction to probability"
+subtitle = "Reading packet: three sources, about an hour each"
+date = "2026-01-15"
+source_dir = "src"
+output = "probability-reading-packet.pdf"
+image_dpi = 150
+intro = "Excerpts chosen so that no reading takes more than about an hour. Each reading opens with a page saying what was taken and why. Every page is stamped with its page number in the source, so the full document can be opened at the same place."
+
+[pace]
+math = 12
+guide = 40
+paper = 15
+
+[[reading]]
+section = "Part 1. Foundations"
+title = "Introduction to Probability, Chapter 1: Sample space and probability"
+source = "Textbook, chapter 1"
+file = "textbook.pdf"
+pages = "1-12"
+kind = "math"
+why = "Sample spaces, events and the axioms, with the worked examples the later readings assume."
+
+[[reading]]
+title = "Lecture notes: Conditional probability and Bayes' rule"
+source = "Course lecture notes, week 2"
+file = "lecture-02.pdf"
+pages = "all"
+kind = "guide"
+why = "Bayes' rule derived in two pages, then three worked problems."
+note = "The slides at the end repeat the notes and are left out."
+
+[[reading]]
+section = "Part 2. In practice"
+title = "A short paper applying Bayes' rule to a diagnostic test"
+source = "Journal article"
+file = "paper.pdf"
+pages = "1-6,9"
+kind = "paper"
+why = "Shows why a test with high accuracy can still give mostly false positives when the condition is rare."
+link = "https://example.org/paper"

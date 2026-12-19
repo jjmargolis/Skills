@@ -1,6 +1,6 @@
 # Skills
 
-Claude skills, one folder each. The copy saved in the Claude account is the one Claude uses; this repo is the version history.
+General-purpose Claude skills, one folder each, kept here as a portable, provider-independent backup. The copy saved in the Claude account is the one Claude uses; this repo is the version history. The repo holds skills only: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 | Skill | Purpose |
 |---|---|
@@ -20,9 +20,7 @@ Claude skills, one folder each. The copy saved in the Claude account is the one 
 
 `bpmn/spec.md` is distilled from the OMG BPMN 2.0.2 specification, available from [omg.org/spec/BPMN/2.0.2](https://www.omg.org/spec/BPMN/2.0.2/).
 
-Charts made with voronoi-treemap are in [charts/](charts/): 2026 midterm donors, FY2025 federal outlays and holders of the federal debt. Each folder holds the data CSV, the PNG, SVG and PDF, and `proof.md`, which reconciles the data to its published total and records the measured area error. [charts/poster](charts/poster/) sets the federal outlays and debt charts on one A2 sheet as a print-ready vector PDF, with every source cited and linked; `poster.py` rebuilds it.
-
-[drawings/woodshed](drawings/woodshed/) is a finished woodcut-ornaments project, kept outside the skill: a launcher icon and UI fleurons for a phone app, from first cutsheet to shipped files.
+[drawings/woodshed](drawings/woodshed/) is a finished woodcut-ornaments example: a launcher icon and UI fleurons, from first cutsheet to shipped files.
 
 Three takes on Munch's etching *The Kiss* (1895), drawn with woodcut-ornaments:
 
