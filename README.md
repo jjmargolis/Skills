@@ -20,8 +20,6 @@ General-purpose Claude skills, one folder each, kept here as a portable, provide
 
 `bpmn/spec.md` is distilled from the OMG BPMN 2.0.2 specification, available from [omg.org/spec/BPMN/2.0.2](https://www.omg.org/spec/BPMN/2.0.2/).
 
-Charts made with voronoi-treemap are in [charts/](charts/): 2026 midterm donors, FY2025 federal outlays and holders of the federal debt. Each folder holds the data CSV, the PNG, SVG and PDF, and `proof.md`, which reconciles the data to its published total and records the measured area error. [charts/poster](charts/poster/) sets the federal outlays and debt charts on one A2 sheet as a print-ready vector PDF, with every source cited and linked; `poster.py` rebuilds it.
-
 Three takes on Munch's etching *The Kiss* (1895), drawn with woodcut-ornaments:
 
 ![Three woodcut takes on Munch's The Kiss: cross-contour hoops, line alone, echoed contours](images/kiss.png)
