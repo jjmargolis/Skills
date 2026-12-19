@@ -14,6 +14,7 @@ Claude skills, one folder each. The copy saved in the Claude account is the one 
 | [one-pager](one-pager/) | One-page PDF, with a chart, explaining one concept or comparing two things |
 | [political-spectrum-heatmap](political-spectrum-heatmap/) | Sourced chart of where voter guides agree and disagree on a ballot |
 | [reading-packet](reading-packet/) | One PDF of excerpts from many sources, each sized to a time budget, with divider pages, source-page stamps and bookmarks |
+| [voice-audit](voice-audit/) | Table of Claude-sounding strings in app copy or docs, each with a plain rewrite for the user to accept, keep or reword before one PR applies them |
 | [voronoi-treemap](voronoi-treemap/) | Circular Voronoi treemap of a 2- or 3-level dataset: a disc of cells sized by value, grouped by colour and rim arcs |
 | [woodcut-ornaments](woodcut-ornaments/) | Drawings in a two-ink woodcut style written as math: exact lines and arcs in code, six independent takes on a cutsheet, then SVG, inline SVG or Android VectorDrawable |
 
