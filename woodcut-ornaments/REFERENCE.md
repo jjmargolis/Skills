@@ -4,7 +4,7 @@ A drawing from a photo captures its essence: the light, the weight, the mood, an
 
 ## Read it
 
-1. **Say the essence in one sentence**: a heavy iron ceiling over a lit street with one graceful arch; a black machine against a burning sky. This becomes the drawing's one idea (DRAWING.md, Seeing first).
+1. **Say the essence in one sentence**: a lone lighthouse against a storm; a black machine against a burning sky. This becomes the drawing's one idea (DRAWING.md, Seeing first).
 2. **See the masses.** Squint: the photo reduced to two or three flat shapes of dark and light. That is the drawing's first design; draw it 40 px wide before anything else.
 3. **Measure the values.** `node values.mjs photo.png` prints the photo as a grid of tones, 0 to 9: where the darks, middles and lights lie and where the light comes from. A night photo is mostly dark: drawing its structure as paper on black, or black on paper, loses the middle values, which is where it lives.
 4. **Read the structure** that carries the idea: the main lines and where they go, the angle of view, what overlaps what. Simplify the rest by rank: exact, simplified, texture, or gone.
