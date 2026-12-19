@@ -20,6 +20,8 @@ General-purpose Claude skills, one folder each, kept here as a portable, provide
 
 `bpmn/spec.md` is distilled from the OMG BPMN 2.0.2 specification, available from [omg.org/spec/BPMN/2.0.2](https://www.omg.org/spec/BPMN/2.0.2/).
 
+[drawings/woodshed](drawings/woodshed/) is a finished woodcut-ornaments example: a launcher icon and UI fleurons, from first cutsheet to shipped files.
+
 Three takes on Munch's etching *The Kiss* (1895), drawn with woodcut-ornaments:
 
 ![Three woodcut takes on Munch's The Kiss: cross-contour hoops, line alone, echoed contours](images/kiss.png)

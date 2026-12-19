@@ -6,6 +6,7 @@ This repo is public. It holds general-purpose skills and the files they need to 
 
 - A skill folder: `SKILL.md` plus the scripts, templates, fonts and reference files the skill uses.
 - Examples written for the skill itself, with invented or public-domain subjects.
+- Example drawings made with woodcut-ornaments, in `drawings/` and `images/`, added only when the user picks one to keep.
 - Packaged copies of skills in `dist/` folders.
 - Repo files: README, license, this guide.
 
