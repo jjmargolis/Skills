@@ -1,6 +1,6 @@
 ---
 name: "one-pager"
-description: "Make a one-page PDF, with at least one chart, that explains one concept or compares two things (concepts, methods, policies, tools), at graduate, undergraduate, or general (ELI5) level."
+description: "Make a one-page PDF, with at least one chart, that explains one concept or compares two things (concepts, methods, policies, tools), at graduate, undergraduate, or general (ELI5) level. Use when asked for a one-pager, a one-page explainer, or a one-page comparison of A and B."
 ---
 
 # One-pager

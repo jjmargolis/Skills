@@ -1,6 +1,6 @@
 ---
 name: "breakdown"
-description: "Break a dense document (regulation, contract, policy, standard, paper, report, or chosen chapters of one) into a published HTML page: a click-to-expand tree of its points with one-line headlines, graded by weight, plus a table of its key figures, all opening to the verbatim text."
+description: "Break a dense document (regulation, contract, policy, standard, paper, report, or chosen chapters of one) into a published HTML page: a click-to-expand tree of its points with one-line headlines, graded by weight, plus a table of its key figures, all opening to the verbatim text. Use when asked to break down, digest or outline a long document, or to make one navigable with its exact wording a click away."
 ---
 
 # Breakdown

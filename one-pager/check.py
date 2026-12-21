@@ -7,8 +7,15 @@ import re
 import subprocess
 import sys
 
+if len(sys.argv) != 2:
+    sys.exit(__doc__)
 pdf = sys.argv[1]
-info = subprocess.check_output(["pdfinfo", pdf], text=True)
+try:
+    info = subprocess.run(["pdfinfo", pdf], capture_output=True, text=True, check=True).stdout
+except FileNotFoundError:
+    sys.exit("error: pdfinfo not found; install poppler-utils")
+except subprocess.CalledProcessError as err:
+    sys.exit(f"error: cannot read {pdf}: {err.stderr.strip()}")
 print("pages:", re.search(r"Pages:\s+(\d+)", info).group(1))
 
 html = subprocess.check_output(["pdftotext", "-bbox-layout", pdf, "-"], text=True)

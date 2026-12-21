@@ -1,11 +1,11 @@
 ---
 name: "political-spectrum-heatmap"
-description: "Build a political spectrum heatmap: a sourced chart of where voter guides agree and disagree on every contest on a specific ballot, as an interactive page plus a one-page PDF and PNG."
+description: "Build a political spectrum heatmap: a sourced chart of where voter guides agree and disagree on every contest on a specific ballot, as an interactive page plus a one-page PDF and PNG. Use when asked for a political spectrum heatmap, a voter-guide comparison, an endorsement matrix, or where the voter guides disagree on a ballot."
 ---
 
 # Political spectrum heatmap
 
-Use when the user asks for a political spectrum heatmap, a "where the voter guides disagree" sheet, a voter-guide comparison, or an endorsement matrix for a ballot. Ask only for what is missing: the address or district, and the election (default: the next general election). Stay neutral: report the guides' positions and give no recommendation of your own.
+Ask only for what is missing: the address or district, and the election (default: the next general election). Stay neutral: report the guides' positions and give no recommendation of your own.
 
 Create a task list: ballot, guides, positions, build, verify.
 
@@ -34,7 +34,7 @@ Create a task list: ballot, guides, positions, build, verify.
 - Write a one-sentence takeaway saying where the real fights are and which camps break apart. Don't restate the table.
 
 ## 5. Build
-Load the artifact-design skill before writing the page.
+If a page-design skill is available, load it before writing the page.
 - **Layout:** contests down the left (name plus a one-line plain-English summary), then a split bar with the W–L count, then guide columns with rotated names under camp headers.
 - **Chips:** solid blue = Y or most-endorsed; peach = N or rival; dashed outline = declined; dot = no position. Put candidate initials inside the chips.
 - **Interactive artifact:** tapping a chip shows guide, contest, position and a source link. Store all sources in one JS object keyed by short ids. Works at phone width, with the table scrolling horizontally inside its own container and a sticky contest column. Light and dark themes.
@@ -44,5 +44,5 @@ Load the artifact-design skill before writing the page.
 ## 6. Verify, then deliver
 - Re-check every cell against its source and recompute every split.
 - Render the PDF to a low-res PNG and look at it once. Fix overflow or a second page, then re-render.
-- Publish the artifact and send the PDF and PNG with SendUserFile.
+- Publish the page where the platform can host one (a Claude artifact, for example); otherwise deliver the HTML file. Deliver the PDF and PNG as files.
 - In the reply: the key finding in 2–3 lines; bullets for anything secondhand, stale, district-dependent, or missing; then a Sources list of markdown links.
