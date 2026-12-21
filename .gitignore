@@ -3,3 +3,4 @@
 *.toc
 *.out
 __pycache__/
+evals/results/

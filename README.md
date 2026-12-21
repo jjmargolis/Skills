@@ -28,6 +28,16 @@ Three takes on Munch's etching *The Kiss* (1895), drawn with woodcut-ornaments:
 
 Packaged copies of carovision and one-pager, ready to upload to the Claude account, are in [dist/](dist/).
 
+## Evals
+
+[evals/](evals/) holds test cases for one-pager and woodcut-ornaments: a prompt a user would type and the checks its result must pass. `evals/run.sh one-pager` runs them with and without the skill and compares the scores. It needs Claude Code 2.1.269 or later, the tools the skill itself needs, and, on Linux, bubblewrap and socat. Runs are billed to your Claude account; the script stops at $5 of list-price cost unless `MAX_USD` is set.
+
+| Option | Effect |
+|---|---|
+| `--runs 1` | One run per case and arm (the default is 3) |
+| `--case draws-one-lighthouse-icon` | One case |
+| `--tag quick` | Only the cases that check the skill stays out of unrelated requests |
+
 ## License
 
 Licensed under [CC BY 4.0](LICENSE): use, adapt and share anything here, including commercially, with credit to Jacob Margolis and a link to this repo.

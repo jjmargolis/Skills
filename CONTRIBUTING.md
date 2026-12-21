@@ -8,6 +8,7 @@ This repo is public. It holds general-purpose skills and the files they need to 
 - Examples written for the skill itself, with invented or public-domain subjects.
 - Example drawings made with woodcut-ornaments, in `drawings/` and `images/`, added only when the user picks one to keep.
 - Packaged copies of skills in `dist/` folders.
+- Test cases for a skill, in `evals/<skill>/`, with invented prompts. They stay outside the skill folder to keep the skill light.
 - Repo files: README, license, this guide.
 
 ## What stays in its own project
