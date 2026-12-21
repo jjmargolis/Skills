@@ -2,7 +2,10 @@
 // Needs bpmn-js installed in the working directory, and Playwright with Chromium.
 const { chromium } = require('playwright');
 const fs = require('fs');
-const src = process.argv[2], out = src.replace(/\.bpmn$/, '');
+const src = process.argv[2];
+if (!src || !src.endsWith('.bpmn')) { console.error('usage: node render.cjs diagram.bpmn'); process.exit(2); }
+if (!fs.existsSync(src)) { console.error(`error: no such file: ${src}`); process.exit(2); }
+const out = src.replace(/\.bpmn$/, '');
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage({ deviceScaleFactor: 2 });
@@ -18,4 +21,4 @@ const src = process.argv[2], out = src.replace(/\.bpmn$/, '');
   await page.setContent(`<body style="margin:16px;background:#fff">${svg}</body>`);
   await (await page.$('svg')).screenshot({ path: out + '.png' });
   await browser.close();
-})();
+})().catch(err => { console.error(`error: ${err.message.split("\n")[0]}`); process.exit(1); });

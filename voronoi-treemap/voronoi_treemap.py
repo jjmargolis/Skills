@@ -194,12 +194,16 @@ class Node:
 
 def read(path):
     meta, rows = {}, []
+    if not Path(path).is_file():
+        sys.exit(f"no such file: {path}")
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         if line.startswith("#"):
             key, _, val = line[1:].partition(":")
             meta[key.strip()] = val.strip()
         elif line.strip():
             rows.append(line)
+    if len(rows) < 2:
+        sys.exit(f"{path} needs a header row and at least one data row")
     header, *data = csv.reader(rows)
     icons = header[-1].strip() == "icon"
     depth = len(header) - 1 - icons
@@ -207,14 +211,20 @@ def read(path):
         sys.exit("CSV needs columns group,label,value or group,subgroup,label,value (plus optional icon)")
     root = Node("")
     for row in data:
+        if len(row) != len(header):
+            sys.exit(f"row has {len(row)} fields, expected {len(header)} (quote any field with a comma): {row}")
         *path_, value = row[:depth + 1]
+        try:
+            value = float(value)
+        except ValueError:
+            sys.exit(f"value is not a number: {row}")
         node = root
         for name in path_:
-            node.value += float(value)
+            node.value += value
             node = node.child(name.strip())
-        if node.value or not float(value) > 0 or not all(n.strip() for n in path_):
+        if node.value or not value > 0 or not all(n.strip() for n in path_):
             sys.exit(f"duplicate, unnamed or non-positive row: {path_}")
-        node.value = float(value)
+        node.value = value
         if icons and row[-1].strip():
             node.icon = plt.imread(Path(path).parent / row[-1].strip())
     if len(root.children) > len(PALETTE):
