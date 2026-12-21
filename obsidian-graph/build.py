@@ -282,7 +282,11 @@ def main():
     ap.add_argument("--exclude", action="append", default=[], help="glob on vault-relative paths; repeatable")
     a = ap.parse_args()
     vault = os.path.abspath(a.vault)
+    if not os.path.isdir(vault):
+        sys.exit(f"error: no such folder: {vault}")
     data = build(vault, a.exclude)
+    if not data["notes"]:
+        sys.exit(f"error: no .md notes to show in {vault} (after exclusions); nothing written")
     data["hide"] = a.hide_links
     data["glyphs"] = {**GLYPHS, **dict(a.glyph)}
     data["shapes"] = SHAPES

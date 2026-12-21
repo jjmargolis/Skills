@@ -16,8 +16,8 @@ The page is a snapshot of an Obsidian vault: a force-directed graph of every not
    ```
    It skips what Obsidian skips: the folders in Settings › Files and links › Excluded files and the templates folder, both read from `.obsidian/`. `--hide-links up` starts a property's links hidden (the Links filter can show them); use it for a property every note carries, such as a parent map, which otherwise lays a tree over the real graph.
    It prints notes, links and size. Over about 15 MB, exclude bulky folders (source dumps, archives) with `--exclude`.
-3. **Publish.** Publish `vault.html` with the Artifact tool, icon `graph`. To refresh a page published in an earlier conversation, find its URL with `action: "list"` (the title is the `--title` value), read it, and publish with that `url` so the link stays the same.
-4. **Check once.** Note the counts in the reply: notes, links, unresolved links if many.
+3. **Check.** Open `vault.html` in a browser at phone width, tap one note, and look at a screenshot: the graph is drawn, the reader opens, the console is clean. Where jsDelivr is blocked, install the pinned versions from npm and route those URLs to the local files for the check. Then give the counts in the reply: notes, links, unresolved links if many. `build.py` stops with an error when the folder is missing or has no notes to show.
+4. **Publish.** Publish `vault.html` with the Artifact tool, icon `graph`. To refresh a page published in an earlier conversation, find its URL with `action: "list"` (the title is the `--title` value), read it, and publish with that `url` so the link stays the same.
 
 ## What counts as a link
 
