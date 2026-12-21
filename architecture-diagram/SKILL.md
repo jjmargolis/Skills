@@ -1,6 +1,6 @@
 ---
 name: "architecture-diagram"
-description: "Draw clean architecture or data-flow diagrams in Mermaid: right-angle lines, every node and edge labeled, legend inside, checked by eye."
+description: "Draw clean architecture or data-flow diagrams in Mermaid: right-angle lines, every node and edge labeled, legend inside, checked by eye. Use when asked to diagram a system, its components, services or data flow, or to turn a codebase or design doc into an architecture (C4) diagram."
 ---
 
 System Architecture Diagram Skill. Concise, Deliberate, Professional. Mermaid, rendered to SVG, under strict rules.

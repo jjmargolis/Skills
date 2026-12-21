@@ -6,6 +6,25 @@ Notation here: `attr: Type [mult] = default`. MUST/MAY carry their RFC 2119 mean
 
 ---
 
+## Contents
+
+- 1. What BPMN is
+- 2. Conformance
+- 3. Notation rules that apply everywhere
+- 4. Shape and line catalogue
+- 5. Core
+- 6. Process
+- 7. Activities
+- 8. Data
+- 9. Events
+- 10. Gateways
+- 11. Execution semantics
+- 12. Collaboration, Conversation, Choreography
+- 13. Diagram interchange and files
+- 14. Where the spec contradicts itself
+
+---
+
 ## 1. What BPMN is (§1, §7; pp.1, 19–46)
 
 - A notation, a metamodel and an interchange format for business processes. Uses XML Schema for data types, XPath for expressions, WSDL for services (replaceable).

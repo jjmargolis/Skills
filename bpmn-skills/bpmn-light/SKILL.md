@@ -1,12 +1,12 @@
 ---
 name: "bpmn-light"
-description: "Draw a business process in BPMN light: the small standard subset anyone can read, from BPMN XML, right-angle flows, linted and checked by eye."
+description: "Draw a business process in BPMN light: the small standard subset anyone can read, from BPMN XML, right-angle flows, linted and checked by eye. Use when asked for a process map, workflow, swimlane or BPMN diagram for general readers; the default among the BPMN skills."
 ---
 
 BPMN Process Diagram Skill, light notation. Concise, Deliberate, Readable. BPMN 2.0 XML, rendered to SVG, under strict rules. Light means the Descriptive conformance sub-class of BPMN 2.0.2 (Table 2.1): valid BPMN that a reader needs no training for.
 
 - **The palette, and nothing else.** Pool, lane. Task, user task, service task, sub-process, call activity. Exclusive (X) and parallel (+) gateways. Start events: plain, message, timer. End events: plain, message, terminate. Sequence flow, message flow. Data object, data store, text annotation, group, association. If the process needs anything more, use the full `bpmn` skill instead of bending these.
-- **Real BPMN, not a lookalike.** Write a `.bpmn` file (model plus `BPMNDiagram`) and render it with bpmn-js: `npm i bpmn-js bpmnlint`, then `node render.cjs x.bpmn`. Never draw BPMN shapes in Mermaid or by hand in SVG.
+- **Real BPMN, not a lookalike.** Write a `.bpmn` file (model plus `BPMNDiagram`) and render it with bpmn-js: `npm i bpmn-js bpmnlint playwright && npx playwright install chromium` (skip Playwright where it is already installed), then `node render.cjs x.bpmn`. Never draw BPMN shapes in Mermaid or by hand in SVG.
 - **Pools are participants, lanes are roles.** One pool for the organisation, with outside parties as empty black-box pools. Sequence flow never leaves a pool; only message flow crosses, and never inside one pool.
 - **Left to right, on a grid.** Happy path on one straight row; alternatives drop below it. Tasks 100×80, events 36×36, gateways 50×50, about 150 between centres, pool name band 30 wide, lanes at least 120 tall. Stack pools vertically so message flows run straight up and down.
 - **Right angles only.** You place every `dc:Bounds` and `di:waypoint` yourself, and each pair of consecutive waypoints shares an x or a y.

@@ -1,11 +1,11 @@
 ---
 name: "bpmn"
-description: "Draw a business process in full BPMN 2.0.2: real notation from BPMN XML, right-angle flows, every element labeled, linted and checked by eye."
+description: "Draw a business process in full BPMN 2.0.2: real notation from BPMN XML, right-angle flows, every element labeled, linted and checked by eye. Use when asked for full BPMN, or when the process needs boundary events, error or compensation handling, event sub-processes, or inclusive or event-based gateways; for a simple process use bpmn-light."
 ---
 
-BPMN Process Diagram Skill, full notation. Concise, Deliberate, Standard. BPMN 2.0 XML, rendered to SVG, under strict rules. `spec.md` beside this file is the whole standard distilled; look a rule up there before you rely on it.
+BPMN Process Diagram Skill, full notation. Concise, Deliberate, Standard. BPMN 2.0 XML, rendered to SVG, under strict rules. `spec.md` beside this file is the whole standard distilled; find the section in its contents list and look a rule up there before you rely on it.
 
-- **Real BPMN, not a lookalike.** Write a `.bpmn` file (model plus `BPMNDiagram`) and render it with bpmn-js: `npm i bpmn-js bpmnlint`, then `node render.cjs x.bpmn`. Never draw BPMN shapes in Mermaid or by hand in SVG.
+- **Real BPMN, not a lookalike.** Write a `.bpmn` file (model plus `BPMNDiagram`) and render it with bpmn-js: `npm i bpmn-js bpmnlint playwright && npx playwright install chromium` (skip Playwright where it is already installed), then `node render.cjs x.bpmn`. Never draw BPMN shapes in Mermaid or by hand in SVG.
 - **Simplest construct that is true.** Start from the light palette (tasks, XOR and AND gateways, plain events). Reach for boundary events, event sub-processes, inclusive or event-based gateways, compensation, or multi-instance only when the process really behaves that way.
 - **Pools are participants, lanes are roles.** One pool per organisation, with outside parties as empty black-box pools. Sequence flow never leaves a pool; only message flow crosses, and never inside one pool.
 - **Left to right, on a grid.** Happy path on one straight row; exceptions drop below it. Tasks 100×80, events 36×36, gateways 50×50, about 150 between centres, pool name band 30 wide, lanes at least 120 tall. Stack pools vertically so message flows run straight up and down.
