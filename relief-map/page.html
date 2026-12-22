@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relief map</title>
+<style>
+  body { margin: 0; background: #13171A; color: #F5EEDF; font: 500 16px/1.4 system-ui, sans-serif; }
+  #stage { position: relative; height: min(100dvh, 130vw); overflow: hidden; touch-action: none; }
+  canvas { width: 100%; height: 100%; display: block; }
+  .pin { position: absolute; left: 0; top: 0; padding: 3px 8px; background: #13171AE6; border: 1px solid #A8864F; white-space: nowrap; }
+  .pin::after { content: ""; position: absolute; left: 50%; top: 100%; height: 14px; border-left: 1px solid #F5EEDF; }
+  #play { position: absolute; left: 16px; right: 16px; bottom: 56px; min-height: 48px; font: inherit; color: #05211D; background: #3CC9B7; border: 0; }
+  #credit { position: absolute; left: 16px; right: 16px; bottom: 8px; padding: 4px 8px; font-size: 12px; background: #13171AE6; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas></canvas><button id="play">Play the route</button><div id="credit"></div></div>
+<script type="module">
+  import { loadPlace, createRelief } from './relief.js';
+  // The page: set the folder, the pins, the route and the two views here.
+  const DATA = new URLSearchParams(location.search).get('place') ?? 'place', SETUP = await fetch(`./${DATA}/setup.json`).then(r => r.ok ? r.json() : {}, () => ({}));
+  const { pins = [], route = null, rise = 1.4, contour = 50, whole = {}, close = {}, seconds = 12, models = [] } = SETUP;
+
+  const stage = document.querySelector('#stage'), canvas = document.querySelector('canvas'), play = document.querySelector('#play');
+  const place = await loadPlace(`./${DATA}/`), kit = models.length && await import('./modelkit.js');
+  const built = await Promise.all(models.map(async file => { const model = (await import(`./${DATA}/${file}`)).default; return { model, mesh: kit.meshOf(model, true) }; }));
+  const map = createRelief(canvas, place, { rise, contour, models: built });
+  document.querySelector('#credit').textContent = place.credit;
+  if (!map) { play.remove(); stage.append('This map needs WebGL 2.'); throw new Error('no WebGL 2'); }
+  map.setRoute(route); play.hidden = !route;
+  const cam = { at: [0, 0], span: Math.max(...place.size) * 1.05, turn: .45, pitch: .8, ...whole };
+  const labels = pins.map(([name, lng, lat]) => { const el = document.createElement('div'); el.className = 'pin'; el.textContent = name; stage.append(el); return { el, at: map.metres(lng, lat) }; });
+
+  // Every picture is worked out from one clock, so any moment can be drawn alone: ?still stops it and step(ms) moves it on.
+  let clock = 0, started = null, dirty = true;
+  const line = (route ?? []).map(p => map.metres(...p)), lengths = line.map((p, i) => i ? Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), total = lengths.reduce((a, b) => a + b, 0);
+  const along = t => { let d = t * total; for (let i = 1; i < line.length; i++) { if (d <= lengths[i]) return line[i - 1].map((v, k) => v + (line[i][k] - v) * d / lengths[i]); d -= lengths[i]; } return line.at(-1); };
+  const ease = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
+  function frame() {
+    let view = cam; map.progress = 1;
+    if (started !== null) {
+      // The angle never changes while a route plays: the camera comes closer, follows, and goes back.
+      const t = (clock - started) / 1000, into = ease(t / 2), out = ease((t - 2 - seconds) / 2), k = into * (1 - out), done = Math.min(1, Math.max(0, (t - 2) / seconds)), here = along(done);
+      map.progress = t < 2 ? 0 : done; const span = cam.span * Math.pow((close.span ?? cam.span / 4) / cam.span, k);
+      view = { ...cam, span, at: cam.at.map((v, i) => v + (here[i] - v) * k) };
+      if (t > seconds + 4) { started = null; play.hidden = false; }
+      dirty = true;
+    }
+    map.draw(view);
+    for (const { el, at } of labels) { const [x, y, seen] = map.project(...at); el.style.visibility = seen ? '' : 'hidden'; el.style.transform = `translate(${x}px, ${y - 14}px) translate(-50%, -100%)`; }
+  }
+  play.onclick = () => { started = clock; play.hidden = true; dirty = true; };
+  // Drag to move, wheel or pinch to come closer. Nothing listens while a route plays.
+  const touches = new Map();
+  canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); touches.set(e.pointerId, [e.clientX, e.clientY]); };
+  canvas.onpointerup = canvas.onpointercancel = e => touches.delete(e.pointerId);
+  const zoom = k => { cam.span = Math.min(Math.max(...place.size) * 1.6, Math.max(200, cam.span * k)); dirty = true; };
+  canvas.onpointermove = e => {
+    if (!touches.has(e.pointerId) || started !== null) return;
+    const was = touches.get(e.pointerId), now = [e.clientX, e.clientY];
+    if (touches.size === 2) { const other = [...touches].find(([id]) => id !== e.pointerId)[1]; zoom(Math.hypot(was[0] - other[0], was[1] - other[1]) / Math.max(1, Math.hypot(now[0] - other[0], now[1] - other[1]))); }
+    else { const u = cam.span / canvas.clientWidth, dx = (was[0] - now[0]) * u, dz = (was[1] - now[1]) * u / Math.sin(cam.pitch), c = Math.cos(cam.turn), s = Math.sin(cam.turn); cam.at = [cam.at[0] + dx * c + dz * s, cam.at[1] - dx * s + dz * c].map((v, i) => Math.min(place.size[i] / 2, Math.max(-place.size[i] / 2, v))); }
+    touches.set(e.pointerId, now); dirty = true;
+  };
+  canvas.addEventListener('wheel', e => { e.preventDefault(); if (started === null) zoom(Math.exp(e.deltaY * .001)); }, { passive: false });
+  new ResizeObserver(() => { dirty = true; }).observe(canvas);
+
+  window.step = ms => { clock += ms; frame(); };
+  window.look = view => { Object.assign(cam, view); frame(); };
+  window.facts = { triangles: map.triangles };
+  if (new URLSearchParams(location.search).has('still')) frame();
+  else { let last = performance.now(); (function tick(now) { clock += Math.min(100, now - last); last = now; if (dirty) { dirty = false; frame(); } requestAnimationFrame(tick); })(last); }
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>

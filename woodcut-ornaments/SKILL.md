@@ -1,6 +1,6 @@
 ---
 name: woodcut-ornaments
-description: Draw anything in a two-ink woodcut style by writing it as math (an object, a building, an ornament, a star pattern, an icon, a scene from a photo), every outline an exact chain of straight lines and circular arcs computed in code, never generated. Draws six independent takes on one cutsheet, iterates on the person's pick, then exports SVG, inline SVG or Android VectorDrawable. Use when asked to draw, sketch, or make an icon, mark, fleuron, pattern or illustration in a woodcut, engraved or letterpress look, or when asked for woodchip (this skill's nickname).
+description: Draw anything in a two-ink woodcut style by writing it as math (an object, a building, an ornament, a star pattern, an icon, a scene from a photo), every outline an exact chain of straight lines and circular arcs computed in code, never generated. Draws six independent takes on one cutsheet (two of a building or place, modelled as solids under one sun), iterates on the person's pick, then exports SVG, inline SVG or Android VectorDrawable. Use when asked to draw, sketch, or make an icon, mark, fleuron, pattern or illustration in a woodcut, engraved or letterpress look, or when asked for woodchip (this skill's nickname).
 ---
 
 # Woodcut ornaments
@@ -21,6 +21,7 @@ Each module's opening comment says what it is for and lists its exports. Read th
 | **Fields** | `field.mjs` | Texture and form: lines that follow a flow or a form's contours (water, hair, a face, a nebula), marks scattered at a density (foliage, stars, stones) |
 | **Tone** | `tone.mjs` | Grey, shading, light: planes and members shaded with lines whose width is the tone |
 | **Space** | `space.mjs` | A subject whose geometry is the point: model it in 3D in real units and draw it through a camera |
+| **Places** | `PLACES.md`, `block.mjs`, `props.mjs` | A building, street, garden or room: solids in metres under one sun, looked at in gray, then cut |
 | **Pattern** | `pattern.mjs` | Symmetry and tessellation: rosettes, lattices, Archimedean and Laves tilings, Penrose, hyperbolic {p,q}, Truchet; Islamic star patterns and their weave |
 | **Motifs** | `parts.mjs` | Ornament: `sunRays`, `leaf`, `sprig`, `palmate`, `grapes`, `tendril`, `rinceau`, `loops`, `swell`, `lozenge`. Growth: `tree` (forks by Leonardo's rule), `marks` (foliage and grass), `frond` (fern) |
 | **Reference** | `REFERENCE.md`, `image.mjs`, `values.mjs` | Drawing from a photo: read its essence and masses, measure its values, compare the drawing's; fit a camera only where placement is the point |
@@ -30,7 +31,7 @@ The brief names the layers a drawing needs (section 1), so each run loads those 
 
 ## 1. Take the brief, and say what happens next
 
-The first message says, in one line: *"I'll draw six independent takes on this and show them on one sheet for you to pick from or edit. Say so if you want fewer or just one."* Then go ahead unless stopped.
+The first message says, in one line: *"I'll draw six independent takes on this and show them on one sheet for you to pick from or edit. Say so if you want fewer or just one."* Then go ahead unless stopped. A building or place, or a set of several drawings, gets two takes of each: say that instead, and follow `PLACES.md` in place of section 2.
 
 Settle the brief from what was given, asking only for what is missing:
 

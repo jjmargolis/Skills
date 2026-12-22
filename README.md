@@ -10,13 +10,16 @@ General-purpose Claude skills, one folder each, kept here as a portable, provide
 | [bpmn-mermaid](bpmn-skills/bpmn-mermaid/) | BPMN-style process sketches in Mermaid, for GitHub and Copilot |
 | [breakdown](breakdown/) | HTML page that breaks a dense document into a click-to-expand tree of graded points and a table of key figures, each opening to the verbatim text |
 | [carovision](carovision/) | Typeset documents as a classic trade-book PDF (Times, Bodoni Bold) |
+| [landmark-models](landmark-models/) | Real places as small 3D models in code, at true size from mapped outlines and photos, with sources and guesses recorded; then fitted into a map or drawn as icons |
+| [model-cutsheet](model-cutsheet/) | PDF of 3D models, each from two angles above a collage of reference photos, with what was checked and what is guessed |
 | [obsidian-graph](obsidian-graph/) | Read-only HTML page of an Obsidian vault: touch force graph, filters, and a reader with links and backlinks |
 | [one-pager](one-pager/) | One-page PDF, with a chart, explaining one concept or comparing two things |
 | [political-spectrum-heatmap](political-spectrum-heatmap/) | Sourced chart of where voter guides agree and disagree on a ballot |
 | [reading-packet](reading-packet/) | One PDF of excerpts from many sources, each sized to a time budget, with divider pages, source-page stamps and bookmarks |
+| [relief-map](relief-map/) | 3D relief map of a real place for a web page: ground, coast, contour lines, roads and buildings from open data, with pins and a route that plays |
 | [voice-audit](voice-audit/) | Table of Claude-sounding strings in app copy or docs, each with a plain rewrite for the user to accept, keep or reword before one PR applies them |
 | [voronoi-treemap](voronoi-treemap/) | Circular Voronoi treemap of a 2- or 3-level dataset: a disc of cells sized by value, grouped by colour and rim arcs |
-| [woodcut-ornaments](woodcut-ornaments/) | Drawings in a two-ink woodcut style written as math: exact lines and arcs in code, six independent takes on a cutsheet, then SVG, inline SVG or Android VectorDrawable |
+| [woodcut-ornaments](woodcut-ornaments/) | Drawings in a two-ink woodcut style written as math: exact lines and arcs in code, six independent takes on a cutsheet, buildings and places modelled as solids under one sun, then SVG, inline SVG or Android VectorDrawable |
 
 `bpmn/spec.md` is distilled from the OMG BPMN 2.0.2 specification, available from [omg.org/spec/BPMN/2.0.2](https://www.omg.org/spec/BPMN/2.0.2/).
 
@@ -30,7 +33,7 @@ Packaged copies of carovision and one-pager, ready to upload to the Claude accou
 
 ## Evals
 
-[evals/](evals/) holds test cases for one-pager and woodcut-ornaments: a prompt a user would type and the checks its result must pass. `evals/run.sh one-pager` runs them with and without the skill and compares the scores. It needs Claude Code 2.1.269 or later, the tools the skill itself needs, and, on Linux, bubblewrap and socat. Runs are billed to your Claude account; the script stops at $5 of list-price cost unless `MAX_USD` is set.
+[evals/](evals/) holds test cases for landmark-models, model-cutsheet, one-pager, relief-map and woodcut-ornaments: a prompt a user would type and the checks its result must pass. `evals/run.sh one-pager` runs them with and without the skill and compares the scores. It needs Claude Code 2.1.269 or later, the tools the skill itself needs, and, on Linux, bubblewrap and socat. Runs are billed to your Claude account; the script stops at $5 of list-price cost unless `MAX_USD` is set.
 
 | Option | Effect |
 |---|---|
