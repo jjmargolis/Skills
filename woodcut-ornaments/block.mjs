@@ -4,7 +4,7 @@
 // from that point to the sun) and tapers out in full light. Draw back to front.
 //
 //   const B = block({ eye, look, f, sun })      camera (f in px on a 1024 x 683 frame) and sun direction
-//   B.quad / B.box / B.gable                     corner lists for faces; B.solid(faces) registers shade casters
+//   B.quad / B.box                               corner lists for faces; B.solid(faces) registers shade casters
 //   B.face(pts, { rule, gap, lit, shade })       a plane ruled along `rule` every `gap` metres
 //   B.stone, B.tiles, B.opening, B.water, B.grit  surfaces;  B.crown, B.shrub, B.conifer, B.palm  planting
 //   B.hill, B.sky                                 the distance;  B.done() returns the drawing
