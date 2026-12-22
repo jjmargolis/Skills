@@ -74,6 +74,7 @@ It prints the page count, then how many text blocks start at each left edge (x) 
 - Panels being compared share axis ranges and units. No dual y-axes.
 - Every axis has units; dollars state nominal or real and the base year; data charts name their source.
 - Size and area encode value linearly; no icons scaled by height.
+- Every chart reads in gray. Marks that mean different things differ in shape, line style or fill (solid against hollow), and color comes second. Render once with `pdftoppm -gray -png -r 80 F.pdf gray` and check that each group still stands apart.
 - Aspect ratio neither exaggerates nor flattens the trend.
 - Plotted values match the computed numbers and the text exactly.
 
