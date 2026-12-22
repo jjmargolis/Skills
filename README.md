@@ -16,6 +16,7 @@ General-purpose Claude skills, one folder each, kept here as a portable, provide
 | [one-pager](one-pager/) | One-page PDF, with a chart, explaining one concept or comparing two things |
 | [political-spectrum-heatmap](political-spectrum-heatmap/) | Sourced chart of where voter guides agree and disagree on a ballot |
 | [reading-packet](reading-packet/) | One PDF of excerpts from many sources, each sized to a time budget, with divider pages, source-page stamps and bookmarks |
+| [relief-map](relief-map/) | 3D relief map of a real place for a web page: ground, coast, contour lines, roads and buildings from open data, with pins and a route that plays |
 | [voice-audit](voice-audit/) | Table of Claude-sounding strings in app copy or docs, each with a plain rewrite for the user to accept, keep or reword before one PR applies them |
 | [voronoi-treemap](voronoi-treemap/) | Circular Voronoi treemap of a 2- or 3-level dataset: a disc of cells sized by value, grouped by colour and rim arcs |
 | [woodcut-ornaments](woodcut-ornaments/) | Drawings in a two-ink woodcut style written as math: exact lines and arcs in code, six independent takes on a cutsheet, buildings and places modelled as solids under one sun, then SVG, inline SVG or Android VectorDrawable |
@@ -32,7 +33,7 @@ Packaged copies of carovision and one-pager, ready to upload to the Claude accou
 
 ## Evals
 
-[evals/](evals/) holds test cases for landmark-models, model-cutsheet, one-pager and woodcut-ornaments: a prompt a user would type and the checks its result must pass. `evals/run.sh one-pager` runs them with and without the skill and compares the scores. It needs Claude Code 2.1.269 or later, the tools the skill itself needs, and, on Linux, bubblewrap and socat. Runs are billed to your Claude account; the script stops at $5 of list-price cost unless `MAX_USD` is set.
+[evals/](evals/) holds test cases for landmark-models, model-cutsheet, one-pager, relief-map and woodcut-ornaments: a prompt a user would type and the checks its result must pass. `evals/run.sh one-pager` runs them with and without the skill and compares the scores. It needs Claude Code 2.1.269 or later, the tools the skill itself needs, and, on Linux, bubblewrap and socat. Runs are billed to your Claude account; the script stops at $5 of list-price cost unless `MAX_USD` is set.
 
 | Option | Effect |
 |---|---|
