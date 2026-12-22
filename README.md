@@ -10,6 +10,8 @@ General-purpose Claude skills, one folder each, kept here as a portable, provide
 | [bpmn-mermaid](bpmn-skills/bpmn-mermaid/) | BPMN-style process sketches in Mermaid, for GitHub and Copilot |
 | [breakdown](breakdown/) | HTML page that breaks a dense document into a click-to-expand tree of graded points and a table of key figures, each opening to the verbatim text |
 | [carovision](carovision/) | Typeset documents as a classic trade-book PDF (Times, Bodoni Bold) |
+| [landmark-models](landmark-models/) | Real places as small 3D models in code, at true size from mapped outlines and photos, with sources and guesses recorded; then fitted into a map or drawn as icons |
+| [model-cutsheet](model-cutsheet/) | PDF of 3D models, each from two angles above a collage of reference photos, with what was checked and what is guessed |
 | [obsidian-graph](obsidian-graph/) | Read-only HTML page of an Obsidian vault: touch force graph, filters, and a reader with links and backlinks |
 | [one-pager](one-pager/) | One-page PDF, with a chart, explaining one concept or comparing two things |
 | [political-spectrum-heatmap](political-spectrum-heatmap/) | Sourced chart of where voter guides agree and disagree on a ballot |
@@ -30,7 +32,7 @@ Packaged copies of carovision and one-pager, ready to upload to the Claude accou
 
 ## Evals
 
-[evals/](evals/) holds test cases for one-pager and woodcut-ornaments: a prompt a user would type and the checks its result must pass. `evals/run.sh one-pager` runs them with and without the skill and compares the scores. It needs Claude Code 2.1.269 or later, the tools the skill itself needs, and, on Linux, bubblewrap and socat. Runs are billed to your Claude account; the script stops at $5 of list-price cost unless `MAX_USD` is set.
+[evals/](evals/) holds test cases for landmark-models, model-cutsheet, one-pager and woodcut-ornaments: a prompt a user would type and the checks its result must pass. `evals/run.sh one-pager` runs them with and without the skill and compares the scores. It needs Claude Code 2.1.269 or later, the tools the skill itself needs, and, on Linux, bubblewrap and socat. Runs are billed to your Claude account; the script stops at $5 of list-price cost unless `MAX_USD` is set.
 
 | Option | Effect |
 |---|---|
