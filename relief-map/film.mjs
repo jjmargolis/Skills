@@ -3,11 +3,13 @@
 // Needs Playwright's Chromium. It may draw in software, so it proves the picture; time the speed on a real phone.
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [, , root, place, out, count = '5'] = process.argv;
 if (!out) { console.error('usage: node film.mjs <folder with page.html> <place> <out-dir> [frames]'); process.exit(2); }
+for (const [file, say] of [['page.html', 'copy the skill folder there'], [`${place}/place.json`, 'run build.py first']])
+  if (!existsSync(join(root, file))) { console.error(`error: no ${join(root, file)}: ${say}`); process.exit(1); }
 mkdirSync(out, { recursive: true });
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };

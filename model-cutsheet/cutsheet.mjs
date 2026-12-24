@@ -15,10 +15,12 @@ const PAGE = [1080, 1920], WIDTH = 1000, GAP = 8;
 const esc = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
 
 function read(file) {
-  const sheet = JSON.parse(readFileSync(file, 'utf8')), wrong = [], path = src => resolve(dirname(file), src);
+  let sheet;
+  try { sheet = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { throw new Error(`${file}: ${e.code === 'ENOENT' ? 'no such file' : e.message}`); }
+  const wrong = [], path = src => resolve(dirname(file), src);
   if (!sheet.title) wrong.push('the sheet has no title');
-  if (!sheet.models?.length) wrong.push('the sheet has no models');
-  for (const m of sheet.models ?? []) {
+  if (!Array.isArray(sheet.models) || !sheet.models.length) throw new Error([...wrong, 'the sheet needs a list of models'].join('\n       '));
+  for (const m of sheet.models) {
     const who = m.name || 'a model with no name';
     m.photos ??= [];
     if (!m.name) wrong.push(who);

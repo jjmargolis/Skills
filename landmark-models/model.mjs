@@ -5,7 +5,7 @@
 // --png takes one model and draws: from above, the front from the street, the back from above, and the far version.
 // --near stands the real buildings round it as grey blocks in the last picture, and reports what `clears` removes.
 // The check needs nothing installed; drawing needs Playwright. Exits 1 if a model needs fixing.
-import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { meshOf } from './modelkit.js';
@@ -14,7 +14,16 @@ import { aerial, close as closeBrowser, render, street } from './render.mjs';
 export const LIMITS = { street: { far: 2500, close: 12000 }, close: { close: 9000 }, bytes: 24000 };
 const METRES = 111320;      // a degree of latitude
 
-export const load = async file => (await import(pathToFileURL(resolve(file)).href)).default;
+// Errors name the file, because the ones Node gives for a syntax slip or bad JSON do not.
+const named = (file, e) => new Error(`${file}: ${e.code === 'ENOENT' || e.code === 'ERR_MODULE_NOT_FOUND' && !existsSync(file) ? 'no such file' : e.message}`);
+export const load = async file => { try { return (await import(pathToFileURL(resolve(file)).href)).default; } catch (e) { throw named(file, e); } };
+
+function readNear(file) {
+  let near;
+  try { near = JSON.parse(readFileSync(file, 'utf8')); } catch (e) { throw named(file, e); }
+  if (!Array.isArray(near.at) || !Array.isArray(near.buildings)) throw new Error(`${file}: needs at: [longitude, latitude] and a list of buildings`);
+  return near;
+}
 
 function bounds(mesh) {
   const f = new Float32Array(mesh.buf), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
@@ -77,14 +86,15 @@ async function preview(m, png, standing) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const files = process.argv.slice(2), option = name => { const i = files.indexOf(name); return i < 0 ? null : files.splice(i, 2)[1]; };
-  const png = option('--png'), near = option('--near');
-  if (!files.length || ((png || near) && files.length > 1)) { console.error('usage: node model.mjs <model.js> [more.js ...] | <model.js> [--png out.png] [--near surroundings.json]'); process.exit(2); }
+  const png = option('--png'), nearFile = option('--near');
+  if (!files.length || png === undefined || nearFile === undefined || ((png || nearFile) && files.length > 1)) { console.error('usage: node model.mjs <model.js> [more.js ...] | <model.js> [--png out.png] [--near surroundings.json]'); process.exit(2); }
   try {
+    const near = nearFile && readNear(nearFile);
     for (const file of files) {
-      const { m, wrong, sizes } = await check(file);
+      const { m, wrong, sizes } = await check(file).catch(e => ({ wrong: [e.message], sizes: [] }));      // one broken file leaves the rest checked
       console.log([`${wrong.length ? 'FIX' : 'ok '} ${file}`, ...sizes.map(s => `    ${s}`), ...wrong.map(w => `    ! ${w}`)].join('\n'));
       if (wrong.length) { process.exitCode = 1; continue; }
-      const around = near && surroundings(m, JSON.parse(readFileSync(near, 'utf8')));
+      const around = near && surroundings(m, near);
       if (around) console.log(`    mapped buildings: clears ${around.cleared.length}${around.cleared.length ? `, up to ${Math.max(...around.cleared.map(b => b.top))} m high` : ''}; keeps ${around.standing.length}`);
       if (png) { await preview(m, png, around?.standing); console.log(`    drew ${png}`); }
     }

@@ -23,7 +23,9 @@ try {
   const above = camera('above', ['yaw', 'pitch', 'zoom', 'right', 'up']), ground = camera('street', ['yaw', 'away', 'eye', 'tilt', 'zoom', 'right', 'up']);
   const [file, out] = args;
   if (!out) { console.error('usage: node cuts.mjs <model.js> <out folder> [--above yaw=20,pitch=34] [--street yaw=25,away=40,eye=1.7,tilt=0]'); process.exit(2); }
-  const m = await load(file), mesh = meshOf(m, true), width = 1600, height = 1200;
+  const m = await load(file), width = 1600, height = 1200;
+  if (typeof m?.draw !== 'function') throw new Error(`${file}: has no draw(k, close)`);
+  const mesh = meshOf(m, true);
   mkdirSync(out, { recursive: true });
   for (const [name, view] of [['above', aerial(mesh, width / height, above)], ['street', street(mesh, width / height, ground)]]) {
     const to = join(out, `${m.id}-${name}.jpg`);
