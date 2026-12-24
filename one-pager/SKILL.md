@@ -59,7 +59,10 @@ The package sets the grid, Palatino for text, math and chart labels, two accent 
 
 When the page runs over, cut words first, then chart height. Keep the type size and the margins.
 
-Charts: label lines directly instead of with a legend, and choose the width so that tick labels and line labels stay inside the 6.9in text block.
+Figures meet the standard of a textbook:
+- **Charts** show both axis lines, with ticks, and a label on each axis that names the quantity and its unit. Label each line, region and marked point on the chart itself instead of in a legend or only in the caption. Choose the width so that all labels stay inside the 6.9in text block.
+- **Networks and flows** name every node. Label a link with what passes along it or how the two ends relate. Leave the label off only when the nodes make it obvious. An arrowhead means direction; use a plain line when there is none. If links differ in kind, draw each kind differently and say what each means.
+- **Diagrams** label every part that the text mentions, with the same symbol or word.
 
 ## 6. Check, then deliver
 Needs pdfLaTeX, poppler-utils and Python 3.
@@ -74,7 +77,8 @@ Look at the render at full size every time, and fix what you find:
 - **Page:** exactly one, nothing overlapping, cut off or outside the text block. In `check.py`, a left edge 1 to 4pt away from a column's edge is a slip.
 - **Columns:** tops level, and bottoms close enough to look meant.
 - **Lines:** no title or paragraph ending in one stray word.
-- **Charts:** units on every axis; bars start at zero; a cut axis is marked; log scales are labeled; one y-axis; panels to be compared share a scale; areas are proportional to values. Plotted values match the text.
+- **Charts:** both axes drawn and labeled, with units; every line and marked point labeled; bars start at zero; a cut axis is marked; log scales are labeled; one y-axis; panels to be compared share a scale; areas are proportional to values. Plotted values match the text.
+- **Networks:** every node named, every link labeled unless obvious, and no label touching a line.
 - **Gray:** things that differ in meaning differ in line style, shape or fill as well as color.
 - **Wording:** read every line once more against the list in step 3, headings, captions and chart labels included. These patterns are easier to spot than to avoid.
 - **Reader:** the title, the sentence under it and the figure give the point on their own. No term is used before it is defined.
