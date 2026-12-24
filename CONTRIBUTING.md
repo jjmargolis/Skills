@@ -9,7 +9,7 @@ This repo is public. It holds general-purpose skills and the files they need to 
 - Example drawings made with woodcut-ornaments, in `drawings/` and `images/`, added only when the user picks one to keep.
 - Packaged copies of skills in `dist/` folders.
 - Test cases for a skill, in `evals/<skill>/`, with invented prompts. They stay outside the skill folder to keep the skill light.
-- Repo files: README, license, this guide.
+- Repo files: README, license, this guide, and `.claude-plugin/marketplace.json`, which lists the skills for installation.
 
 ## What stays in its own project
 
@@ -22,3 +22,4 @@ This repo is public. It holds general-purpose skills and the files they need to 
 1. Read every changed line for project names, project vocabulary, file paths from other repos, and people's names.
 2. Rewrite each one as a generic example, or drop it.
 3. Name in the PR body the source of any example that is not invented.
+4. For a new, renamed or removed skill, update `.claude-plugin/marketplace.json` and the README table.
