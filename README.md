@@ -9,7 +9,7 @@ Claude can read the skills straight from this repo, as a plugin marketplace.
 - **Claude chat, web or desktop:** open [Customize > Plugins](https://claude.ai/customize/plugins), choose **Add > Add marketplace**, and enter `jjmargolis/Skills`. Add the `general-skills` plugin, then turn on **Sync automatically** for the marketplace to receive changes as they merge.
 - **Claude Code:** run `claude plugin marketplace add jjmargolis/Skills`, then `claude plugin install general-skills@jjmargolis-skills`.
 
-`general-skills` holds every skill below except voice-audit, which is a plugin of its own, so that a personal copy with your own examples can take its place. Turn off any copy of these skills uploaded earlier, so that each is installed once.
+`general-skills` holds every skill below except voice-audit. That one is a separate plugin because it works best as a personal copy with your own examples.
 
 ## Skills
 
@@ -40,7 +40,7 @@ Three takes on Munch's etching *The Kiss* (1895), drawn with woodcut-ornaments:
 
 ![Three woodcut takes on Munch's The Kiss: cross-contour hoops, line alone, echoed contours](images/kiss.png)
 
-Packaged copies of carovision and one-pager, ready to upload to the Claude account, are in [dist/](dist/).
+Packaged copies of carovision and one-pager, ready to upload to a Claude account, are in [dist/](dist/).
 
 ## Evals
 
