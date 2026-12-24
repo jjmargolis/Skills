@@ -33,13 +33,15 @@ Packaged copies of carovision and one-pager, ready to upload to the Claude accou
 
 ## Evals
 
-[evals/](evals/) holds test cases for landmark-models, model-cutsheet, one-pager, relief-map and woodcut-ornaments: a prompt a user would type and the checks its result must pass. `evals/run.sh one-pager` runs them with and without the skill and compares the scores. It needs Claude Code 2.1.269 or later, the tools the skill itself needs, and, on Linux, bubblewrap and socat. Runs are billed to your Claude account; the script stops at $5 of list-price cost unless `MAX_USD` is set.
+[evals/](evals/) holds at least three test cases for every skill: a prompt a user would type and the checks its result must pass. `evals/run.sh one-pager` runs them with and without the skill and compares the scores. It needs Claude Code 2.1.269 or later, the tools the skill itself needs, and, on Linux, bubblewrap and socat. Runs are billed to your Claude account; the script stops starting runs at $5 of list-price cost unless `MAX_USD` is set.
 
 | Option | Effect |
 |---|---|
 | `--runs 1` | One run per case and arm (the default is 3) |
 | `--case draws-one-lighthouse-icon` | One case |
 | `--tag quick` | Only the cases that check the skill stays out of unrelated requests |
+
+The files a case starts from are made by its `setup.sh`. The sites a run may reach are listed in `evals/<skill>/domains.txt`.
 
 ## License
 

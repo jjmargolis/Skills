@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: binds-two-excerpts
+context:
+  scaffold_script: setup.sh
