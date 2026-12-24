@@ -48,6 +48,14 @@ One person fits everything. For each batch: copy the files, run the check on all
 | Right alone, wrong beside its neighbours | Recheck the height against its source |
 | The front faces the wrong street | Recheck `turn` against a photo |
 
+Then measure the whole set, because a fault of a few metres hides in a picture:
+
+- each outline against its mapped outline, and each height against its source;
+- each pair of neighbours, for walls that pass through each other;
+- the check itself: shift one model on purpose and confirm that it is caught.
+
+List the misses, worst first. Someone who built none of the models should do this, since a builder repeats their own misreading. If the measurement cannot run, say so in the delivery.
+
 Make each fix in the modeller's own folder and tell them, so the next copy keeps it. When a model changes after hand-over, its modeller names the files and says whether `at`, `turn`, `reach` or `clears` moved.
 
 ## Credits

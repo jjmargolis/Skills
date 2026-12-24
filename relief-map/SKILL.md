@@ -35,6 +35,10 @@ Read the numbers it prints:
 - `buildings_kept` below `buildings_found` means that the smallest were dropped. Raise `--buildings`, or take a smaller box.
 - `highest_m` should be close to the published height of the highest point.
 
+**A city may publish better data.** Look for its open data portal: surveyed footprints, curb lines, spot heights, a laser survey, a 3D building model, tax lots with floors and year built. `build.py` does not read these, so convert each one to the map's coordinates yourself, and use one source for each layer.
+
+Two sources often sit a small constant distance apart, up to a metre or two, because they use different datums. Match 50 or more buildings between them and take the median shift. If the shift is the same everywhere, apply it to one source and write it down. If it varies, the matching is wrong.
+
 ## 3. Set up the page
 
 `page.html?place=capri` reads `capri/setup.json`:

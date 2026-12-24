@@ -13,7 +13,7 @@ Needs Node 18 or later and Playwright's Chromium. The views can come from any 3D
 
 - Use the pictures the user gave first. Then search open collections such as Wikimedia Commons, and read each picture's licence and author from its own page.
 - Open every picture and confirm it shows this subject. Names repeat across cities, and a search result can carry the wrong caption.
-- Pick three to six that differ: the whole front, a side or corner, a view from above, one or two details. Keep them in the project, with a `credits.json` listing file, author, licence and page address.
+- Pick three to six that differ: the whole front, a side or corner, a view from above, one or two details. A model counts as compared only with two photos from different sides, because one photo leaves the depth, the back and the setbacks to guesswork. List a model with one photo as half checked. Keep the photos in the project, with a `credits.json` listing file, author, licence, page address and year taken. Buildings gain floors, lose signs and change cladding, so a mismatch may be a change of date.
 - A picture with no stated licence (a screenshot, a search result, a hotel's own photo) is **reference only**. It may appear on a private sheet. It stays out of repos, apps and published pages, and nothing is traced from it.
 - Where a site refuses requests or asks for slower ones, follow its rules and tell the user which models are waiting for photos.
 
@@ -23,6 +23,8 @@ Needs Node 18 or later and Playwright's Chromium. The views can come from any 3D
 |---|---|
 | From above | The angle the model will be seen from in use, usually 30 to 40 degrees above level |
 | From the photo's place | Same side, height and distance as the most useful photo, eye level for a street photo |
+
+To find the photo's place, mark five or more points that appear in both, such as roof corners and window lines, spread across the picture and in depth. Then solve for the camera that puts the model's points on the photo's. Judge the model only after the horizon and the neighbours line up.
 
 The second cut does the work: matching the camera turns "looks about right" into a comparison. Use one background and one light for the whole sheet, so that any difference the eye finds is in the model, and frame the subject to fill the picture.
 
@@ -79,4 +81,4 @@ It writes `cutsheet.pdf` and one JPEG a page, two models to a page, sized to fil
 
 ## 5. Look, then show
 
-Open every page image before sending. Check that each photo sits under its own model, the cuts show the current version, and the notes are true of the pictures above them. Send the PDF with one line: how many models, how many were compared with photos, and the weakest guess. If the tool prints `private`, say that the sheet is for the user's eyes and keep it unpublished.
+Open every page image before sending. Check that each photo sits under its own model, the cuts show the current version, and the notes are true of the pictures above them. Send the PDF with one line: how many models, how many were compared with photos, and the weakest guess. If the tool prints `private`, say that the sheet is for the user's eyes and keep it unpublished. When the user wants to share it, build a second sheet with the openly licensed photos and the cuts only.
