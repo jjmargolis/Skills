@@ -24,7 +24,7 @@ Needs Node 18 or later and Playwright's Chromium. The views can come from any 3D
 | From above | The angle the model will be seen from in use, usually 30 to 40 degrees above level |
 | From the photo's place | Same side, height and distance as the most useful photo, eye level for a street photo |
 
-The second cut does the work: matching the camera turns "looks about right" into a comparison. Use one background and one light for the whole sheet, and frame the subject to fill the picture.
+The second cut does the work: matching the camera turns "looks about right" into a comparison. Use one background and one light for the whole sheet, so that any difference the eye finds is in the model, and frame the subject to fill the picture.
 
 With a model from landmark-models:
 

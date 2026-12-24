@@ -28,7 +28,7 @@ The spec is the source of truth; `carovision.sty` in this skill's folder impleme
 ## Build
 
 1. Copy `carovision.sty` and `LibreBodoni-Bold.ttf` from this skill's folder to beside the new `.tex`.
-2. Write the document from the Example. Do not add packages or redefine anything.
+2. Write the document from the Example. Do not add packages or redefine anything: the style file sets fonts and spacing together, and a later package quietly overrides them.
 3. Compile twice, then render the pages and look at them before delivering:
    ```bash
    xelatex -interaction=nonstopmode F.tex | grep -E "Output written|^! |Overfull"
