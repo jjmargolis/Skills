@@ -26,6 +26,7 @@ Read `layouts.md`. It has four layouts to start from and the blocks they are mad
 - **Level.** Write for a bright reader from another technical field: real terms, defined once at first use, and equations where they are the clearest way to say it. Go more formal or simpler when the user says so or names a reader. For a beginner, use 12pt, counts and everyday words in place of equations. The level changes the vocabulary and the math. Whatever bears on the conclusion stays in at every level.
 - **Concrete first.** Open with a question or a case with numbers, then generalize. Carry one example through the whole page, so that the reader learns one set of numbers.
 - **Each figure makes a point** that the text relies on, with the same numbers, names and colors as the text. A page usually needs one. Leave it out when an equation or a table says it better.
+- **Boxes** set apart what the reader will look up: definitions, the example, the result, the common mistake. The argument that connects them stays in plain text.
 - **Short.** First sentence of each paragraph says its point. Cut history, asides and repeated conclusions. Leave white space where it falls.
 - Leave out chapter numbers, figure numbers and running heads unless asked; the page stands alone. Write in the language of the request.
 

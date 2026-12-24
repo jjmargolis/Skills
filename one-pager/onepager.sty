@@ -20,6 +20,7 @@
   \RequirePackage[T1]{fontenc}
   \RequirePackage{textcomp}
   \RequirePackage[sc]{mathpazo}
+  \renewcommand\ttdefault{lmtt}
 \else
   \RequirePackage{fontspec}
 \fi
@@ -34,7 +35,7 @@
 \definecolor{two}{HTML}{D99A2B}
 \AtBeginDocument{\color{ink}}
 
-% charts, tables, lists
+% charts, boxes, tables, code, lists
 \RequirePackage{pgfplots}
 \usepgfplotslibrary{fillbetween}
 \pgfplotsset{compat=1.18,
@@ -47,7 +48,11 @@
     every node near coord/.append style={font=\footnotesize}},
   A/.style={one, line width=1.3pt},
   B/.style={two, line width=1.3pt, dash pattern=on 5pt off 2.5pt}}
+\RequirePackage[most]{tcolorbox}
 \RequirePackage{booktabs,siunitx}
+\RequirePackage{listings}
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true, showstringspaces=false,
+  commentstyle=\color{soft}, aboveskip=2pt, belowskip=0pt}
 \RequirePackage{enumitem}
 \setlist{nosep}
 
@@ -63,12 +68,23 @@
 % \head{Heading}, and \lead{Signpost.} to open a paragraph
 \newcommand\head[1]{\op@gap{\raggedright\large\bfseries #1\par}}
 \newcommand\lead[1]{\textbf{#1}\enspace}
-% \statement{A result, set apart between two rules}
-\newcommand\statement[1]{\op@gap\rule{\linewidth}{0.4pt}\par #1\par\rule{\linewidth}{0.4pt}\par}
+% boxes: \begin{definition}{Term}, \begin{example}{Title}, \begin{result}{Title}, \begin{caution}{Title}
+% Each kind has its own fill or frame, and all share one inset and one title style.
+\tcbset{onepager/.style n args={2}{enhanced, sharp corners, boxrule=0pt, frame hidden, colupper=ink,
+    left=8pt, right=8pt, top=5pt, bottom=6pt, boxsep=0pt, parbox=false,
+    before={\op@gap\vspace{2pt}\noindent}, after={\par\addvspace{\gap}},
+    before upper={\setlength\parskip{3pt}{\raggedright\bfseries\color{#2}#1\par}}}}
+\newtcolorbox{definition}[2][]{onepager={#2}{ink}, colback=pale, #1}
+\newtcolorbox{example}[2][]{onepager={#2}{ink}, colback=white, borderline={0.5pt}{0pt}{ink}, #1}
+\newtcolorbox{result}[2][]{onepager={#2}{one}, colback=one!9, borderline horizontal={0.8pt}{0pt}{one}, #1}
+\newtcolorbox{caution}[2][]{onepager={#2}{ink}, colback=two!16, #1}
+% \begin{boxpair} two boxes \end{boxpair}: side by side, equal heights
+\newenvironment{boxpair}{\op@gap\vspace{2pt}\begin{tcbraster}[raster columns=2, raster equal height, raster column skip=0.05\linewidth,
+    raster before skip=0pt, raster after skip=0pt]}{\end{tcbraster}\par\addvspace{\gap}}
 % \mainside{text}{notes, table or small figure} and \halves{left}{right}: columns with level tops
-\newcommand\op@col[2]{\begin{minipage}[t]{#1\linewidth}\vspace{0pt}\setlength\parskip{3pt}#2\end{minipage}}
-\newcommand\mainside[2]{\op@gap\op@col{0.62}{#1}\hfill\op@col{0.33}{#2}\par\vspace{\gap}}
-\newcommand\halves[2]{\op@gap\op@col{0.475}{#1}\hfill\op@col{0.475}{#2}\par\vspace{\gap}}
+\newcommand\op@col[2]{\begin{minipage}[t]{#1\linewidth}\vspace{0pt}\setlength\parskip{3pt}#2\par\ifdim\lastskip>0pt \vspace{-\lastskip}\fi\end{minipage}}
+\newcommand\mainside[2]{\op@gap\nointerlineskip\noindent\op@col{0.62}{#1}\hfill\op@col{0.33}{#2}\par\addvspace{\gap}}
+\newcommand\halves[2]{\op@gap\nointerlineskip\noindent\op@col{0.475}{#1}\hfill\op@col{0.475}{#2}\par\addvspace{\gap}}
 % \begin{chart}{axis options} plots \end{chart}, then \figtext{what to see in it}
 \newenvironment{chart}[1]{\op@gap\begin{tikzpicture}\begin{axis}[onepager,#1]}{\end{axis}\end{tikzpicture}\par}
 \newcommand\figtext[1]{\par\vspace{-1pt}{\raggedright\small #1\par}}
