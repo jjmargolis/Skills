@@ -9,9 +9,12 @@ Sources, all free and without a key:
   Overture Maps (from OpenStreetMap)        water, roads, buildings
 Everything is stored in metres from the middle of the box: x east, z south.
 """
-import argparse, concurrent.futures as cf, io, json, math, pathlib, re, time
-import fsspec, numpy as np, pyarrow as pa, pyarrow.compute as pc, pyarrow.parquet as pq, requests, shapely
-from PIL import Image
+import argparse, concurrent.futures as cf, io, json, math, pathlib, re, sys, time
+try:
+    import aiohttp, fsspec, numpy as np, pyarrow as pa, pyarrow.compute as pc, pyarrow.parquet as pq, requests, shapely
+    from PIL import Image
+except ModuleNotFoundError as e:
+    sys.exit(f"error: {e.name} is not installed: pip install numpy pillow requests pyarrow shapely fsspec aiohttp")
 
 OVERTURE = "https://overturemaps-us-west-2.s3.amazonaws.com"
 TERRAIN = "https://elevation-tiles-prod.s3.amazonaws.com/terrarium"
@@ -183,4 +186,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, requests.RequestException, aiohttp.ClientError) as e:
+        sys.exit(f"error: {type(e).__name__}: {e}")

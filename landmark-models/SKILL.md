@@ -72,7 +72,7 @@ export default {
 - **Outlines:** trace the real one with `k.prism(ring, y, h, role)`, and dress its sides with `k.wall(ring, i, width => ...)`, which puts x along the wall and z out of it.
 - **Corners** run counterclockwise seen from outside.
 - **Colour:** name a role such as `'brick'`. A missing colour becomes a new role in `modelkit.js`, added once for every model.
-- **People** (`k.person`) give scale. Leave signs blank, logos off, and nobody recognizable.
+- **People** (`k.person`) give scale. Leave signs blank, logos off, and nobody recognizable, so a published map uses nobody's trademark or likeness.
 
 | Level | `draw(k, false)`, seen from afar | `draw(k, true)`, seen close |
 |---|---|---|

@@ -10,7 +10,7 @@ Turns a table of parts of a whole into a disc of convex cells whose areas are pr
 ## 1. Source the data
 
 - Read primary sources directly (the publishing agency's own table or API). Record the table name, URL and as-of date.
-- All figures in one chart share one as-of date or period.
+- All figures in one chart share one as-of date or period, because parts from different dates do not add up to one whole.
 - Add the rows up. The sum must equal the source's published total; write the sum and the published total into the CSV header. If they differ, state the difference and its cause.
 - Publish only numbers the source prints. A number obtained by subtracting two published figures is marked `derived` in the header. Apply no shares or estimates; if a figure is not published, say so.
 - Every value must be positive, because area cannot be negative. Where a published line is negative, draw its parent at the parent's published net total, or leave the line out and name it and its amount in the subtitle.
