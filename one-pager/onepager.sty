@@ -1,49 +1,94 @@
-% onepager.sty -- compile with pdflatex; xelatex for non-Latin scripts
-% \usepackage{onepager}        serif page (graduate, undergraduate)
-% \usepackage[sans]{onepager}  sans page (ELI5)
+% onepager.sty -- the page design: type, grid, spacing, chart style
+% Compile with pdflatex, or with xelatex for a non-Latin script.
 \ProvidesPackage{onepager}
-\newif\ifop@sans
-\DeclareOption{sans}{\op@sanstrue}
-\ProcessOptions\relax
 
 % a character the font lacks is a compile error, not a blank on the page
 \tracinglostchars=3
 
-% page
-\RequirePackage[margin=0.7in]{geometry}
+% page: a 6.9in text block, no page number, no indent
+\RequirePackage[letterpaper,hmargin=0.8in,top=0.7in,bottom=0.6in]{geometry}
 \pagestyle{empty}
 \setlength\parindent{0pt}
+\setlength\parskip{3pt}
+\linespread{1.05}
 
-% type: text and math (so chart tick labels too) in one family.
+% type: text, math and chart labels in Palatino.
 % Under xelatex the document picks the font with \setmainfont.
 \RequirePackage{iftex}
 \RequirePackage{amsmath}
 \ifPDFTeX
   \RequirePackage[T1]{fontenc}
-  \ifop@sans
-    \RequirePackage[scaled=.92]{helvet}
-    \RequirePackage[helvet]{sfmath}
-    \renewcommand\familydefault{\sfdefault}
-  \else
-    \RequirePackage{mathpazo}
-  \fi
+  \RequirePackage{textcomp}
+  \RequirePackage[sc]{mathpazo}
+  \renewcommand\ttdefault{lmtt}
 \else
   \RequirePackage{fontspec}
 \fi
 \RequirePackage{microtype}
 
-% charts, boxes, tables, lists
+% color: ink for text, two accents that stay apart in gray
 \RequirePackage{xcolor}
+\definecolor{ink}{HTML}{1D2329}
+\definecolor{soft}{HTML}{59626B}
+\definecolor{pale}{HTML}{E9ECEF}
+\definecolor{one}{HTML}{7A1F3D}
+\definecolor{two}{HTML}{D99A2B}
+\AtBeginDocument{\color{ink}}
+
+% charts, boxes, tables, code, lists
 \RequirePackage{pgfplots}
 \usepgfplotslibrary{fillbetween}
 \pgfplotsset{compat=1.18,
-  every axis label/.append style={font=\small},
-  every tick label/.append style={font=\footnotesize}}
+  onepager/.style={
+    scale only axis, axis lines=left, axis line style={-,ink}, tick style={ink}, tick align=outside,
+    % the y label sits level above the axis, so nothing hangs in the margin
+    ylabel style={at={(axis description cs:0,1)},rotate=-90,anchor=south west,xshift=-4pt,yshift=5pt},
+    every axis label/.append style={font=\small},
+    every tick label/.append style={font=\footnotesize},
+    every node near coord/.append style={font=\footnotesize}},
+  A/.style={one, line width=1.3pt},
+  B/.style={two, line width=1.3pt, dash pattern=on 5pt off 2.5pt}}
 \RequirePackage[most]{tcolorbox}
 \RequirePackage{booktabs,siunitx}
+\RequirePackage{listings}
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true, showstringspaces=false,
+  commentstyle=\color{soft}, aboveskip=2pt, belowskip=0pt}
 \RequirePackage{enumitem}
 \setlist{nosep}
 
-% the one spacing scale: \vspace{\gap} or \vspace{\biggap} between blocks
-\newlength\gap    \setlength\gap{6pt}
-\newlength\biggap \setlength\biggap{2\gap}
+% spacing: every block brings its own gap above it, so a page needs no \vspace.
+% At the top of a column there is nothing above, and no gap.
+\newlength\gap    \setlength\gap{9pt}
+\newcommand\op@gap{\par\ifdim\prevdepth>-1000pt \addvspace{\gap}\fi}
+
+% \pagetitle{Title}{One sentence that states the point}
+\newcommand\pagetitle[2]{%
+  {\raggedright\fontsize{21}{25}\selectfont\bfseries #1\par}\vspace{5pt}%
+  {\raggedright\fontsize{11.5}{14.5}\selectfont\color{soft}#2\par}\vspace{2pt}\rule{\linewidth}{0.6pt}\par}
+% \head{Heading}, and \lead{Signpost.} to open a paragraph
+\newcommand\head[1]{\op@gap{\raggedright\large\bfseries #1\par}}
+\newcommand\lead[1]{\textbf{#1}\enspace}
+% boxes: \begin{definition}{Term}, \begin{example}{Title}, \begin{result}{Title}, \begin{caution}{Title}
+% Each kind has its own fill or frame, and all share one inset and one title style.
+\tcbset{onepager/.style n args={2}{enhanced, sharp corners, boxrule=0pt, frame hidden, colupper=ink,
+    left=8pt, right=8pt, top=5pt, bottom=6pt, boxsep=0pt, parbox=false,
+    before={\op@gap\vspace{2pt}\noindent}, after={\par\addvspace{\gap}},
+    before upper={\setlength\parskip{3pt}{\raggedright\bfseries\color{#2}#1\par}}}}
+\newtcolorbox{definition}[2][]{onepager={#2}{ink}, colback=pale, #1}
+\newtcolorbox{example}[2][]{onepager={#2}{ink}, colback=white, borderline={0.5pt}{0pt}{ink}, #1}
+\newtcolorbox{result}[2][]{onepager={#2}{one}, colback=one!9, borderline horizontal={0.8pt}{0pt}{one}, #1}
+\newtcolorbox{caution}[2][]{onepager={#2}{ink}, colback=two!16, #1}
+% \begin{boxpair} two boxes \end{boxpair}: side by side, equal heights
+\newenvironment{boxpair}{\op@gap\vspace{2pt}\begin{tcbraster}[raster columns=2, raster equal height, raster column skip=0.05\linewidth,
+    raster before skip=0pt, raster after skip=0pt]}{\end{tcbraster}\par\addvspace{\gap}}
+% \mainside{text}{notes, table or small figure} and \halves{left}{right}: columns with level tops
+\newcommand\op@col[2]{\begin{minipage}[t]{#1\linewidth}\vspace{0pt}\setlength\parskip{3pt}#2\par\ifdim\lastskip>0pt \vspace{-\lastskip}\fi\end{minipage}}
+\newcommand\mainside[2]{\op@gap\nointerlineskip\noindent\op@col{0.62}{#1}\hfill\op@col{0.33}{#2}\par\addvspace{\gap}}
+\newcommand\halves[2]{\op@gap\nointerlineskip\noindent\op@col{0.475}{#1}\hfill\op@col{0.475}{#2}\par\addvspace{\gap}}
+% \begin{chart}{axis options} plots \end{chart}, then \figtext{what to see in it}
+\newenvironment{chart}[1]{\op@gap\begin{tikzpicture}\begin{axis}[onepager,#1]}{\end{axis}\end{tikzpicture}\par}
+\newcommand\figtext[1]{\par\vspace{-1pt}{\raggedright\small #1\par}}
+% \note{Side note}
+\newcommand\note[1]{\op@gap{\raggedright\small\color{soft}#1\par}}
+% \sources{...} sits at the foot of the page
+\newcommand\sources[1]{\op@gap\vfill{\raggedright\footnotesize\color{soft}#1\par}}
