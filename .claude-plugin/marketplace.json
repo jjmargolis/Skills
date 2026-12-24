@@ -1,0 +1,43 @@
+{
+  "name": "jjmargolis-skills",
+  "description": "General-purpose skills for documents, diagrams, drawings and maps",
+  "owner": {
+    "name": "jjmargolis"
+  },
+  "plugins": [
+    {
+      "name": "general-skills",
+      "description": "One-page explainers, document breakdowns, trade-book PDFs, architecture and BPMN diagrams, treemaps, woodcut drawings, 3D landmarks and relief maps",
+      "source": "./",
+      "strict": false,
+      "license": "CC-BY-4.0",
+      "skills": [
+        "./architecture-diagram",
+        "./bpmn-skills/bpmn",
+        "./bpmn-skills/bpmn-light",
+        "./bpmn-skills/bpmn-mermaid",
+        "./breakdown",
+        "./carovision",
+        "./landmark-models",
+        "./model-cutsheet",
+        "./obsidian-graph",
+        "./one-pager",
+        "./political-spectrum-heatmap",
+        "./reading-packet",
+        "./relief-map",
+        "./voronoi-treemap",
+        "./woodcut-ornaments"
+      ]
+    },
+    {
+      "name": "voice-audit",
+      "description": "Finds Claude-sounding phrasing in app copy and docs, and proposes plain rewrites to accept or change",
+      "source": "./",
+      "strict": false,
+      "license": "CC-BY-4.0",
+      "skills": [
+        "./voice-audit"
+      ]
+    }
+  ]
+}
