@@ -13,7 +13,7 @@ General-purpose Claude skills, one folder each, kept here as a portable, provide
 | [landmark-models](landmark-models/) | Real places as small 3D models in code, at true size from mapped outlines and photos, with sources and guesses recorded; then fitted into a map or drawn as icons |
 | [model-cutsheet](model-cutsheet/) | PDF of 3D models, each from two angles above a collage of reference photos, with what was checked and what is guessed |
 | [obsidian-graph](obsidian-graph/) | Read-only HTML page of an Obsidian vault: touch force graph, filters, and a reader with links and backlinks |
-| [one-pager](one-pager/) | One-page PDF, with a chart, explaining one concept or comparing two things |
+| [one-pager](one-pager/) | One textbook-style page on any topic: a worked example, a set of questions, a comparison or a derivation |
 | [political-spectrum-heatmap](political-spectrum-heatmap/) | Sourced chart of where voter guides agree and disagree on a ballot |
 | [reading-packet](reading-packet/) | One PDF of excerpts from many sources, each sized to a time budget, with divider pages, source-page stamps and bookmarks |
 | [relief-map](relief-map/) | 3D relief map of a real place for a web page: ground, coast, contour lines, roads and buildings from open data, with pins and a route that plays |
