@@ -32,12 +32,12 @@ Numbers first, then the general form, then the figure that shows how the result 
 \head{The example} SITUATION, NUMBERS, QUESTION
 \head{Work it through} SOLUTION IN NUMBERS
 }{TABLE OR SMALL FIGURE \figtext{WHAT IT SHOWS}}
-\head{The same thing in general} DEFINITIONS, EQUATION, THE EXAMPLE PUT INTO IT
+\head{General form} DEFINITIONS, EQUATION, THE EXAMPLE PUT INTO IT
 \begin{chart}{width=6.4in,height=1.9in,xlabel={QUANTITY (UNIT)},ylabel={QUANTITY (UNIT)}}
 \addplot[A]{x};
 \end{chart}
 \figtext{WHAT TO SEE}
-\halves{\head{The common mistake} MISTAKE}{\head{Where it stops being true} LIMIT}
+\halves{\head{The common mistake} MISTAKE}{\head{Limits} LIMIT}
 \sources{SOURCES AND ASSUMPTIONS}
 ```
 
@@ -52,7 +52,7 @@ Each heading is a question the reader would ask next, in the reader's words. The
 \addplot[A]{x} node[right,font=\small,ink]{LABEL};
 \end{chart}
 \figtext{WHAT TO SEE}
-\halves{\head{When does it fail?} LIMIT}{\head{What should I take from it?} CONSEQUENCE}
+\halves{\head{When does it work poorly?} LIMIT}{\head{So what?} CONSEQUENCE}
 \sources{SOURCES AND ASSUMPTIONS}
 ```
 

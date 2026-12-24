@@ -5,7 +5,7 @@ description: "Make a succinct, well-typeset one-page PDF in the manner of a good
 
 # One-pager
 
-One page from a very good textbook: technical, short, and set with care. The reader should finish able to say the point in one sentence and explain why it is true.
+A page that reads like one from a good textbook. The reader should finish able to say the point in one sentence and explain why it is true.
 
 The page design is fixed. The form follows the request: one diagram with a running example, a list of questions, two things side by side, a derivation, or something else.
 
@@ -28,6 +28,17 @@ Read `layouts.md`. It has four layouts to start from and the blocks they are mad
 - **Each figure makes a point** that the text relies on, with the same numbers, names and colors as the text. A page usually needs one. Leave it out when an equation or a table says it better.
 - **Short.** First sentence of each paragraph says its point. Cut history, asides and repeated conclusions. Leave white space where it falls.
 - Leave out chapter numbers, figure numbers and running heads unless asked; the page stands alone. Write in the language of the request.
+
+### Wording
+Claude's own phrasing shows most on a short page. Write each sentence in its shortest plain form that keeps the facts.
+- **Say what it is.** "The total is the sum of the rows shown, not the whole account" becomes "Total of the rows shown". Keep a "not" where it corrects a mistake people really make.
+- **Use the field's word.** Take "variance" or "break-even point" over an invented phrase such as "the price of safety" or "the tipping line", and use the same word every time.
+- **State it directly.** Drop the setup and reveal, as in "The fix took one line: a restart". A colon introduces a list or an equation.
+- **Let people act and things be.** A test, a curve or a law does not want, decide, win or disappoint. "The gap decides everything" becomes "The limit depends on the temperature difference".
+- **Plain rhythm.** No wordplay, no mirrored sentences ("fast to start, faster to finish"), no third item added for the sound.
+- **Short titles and headings.** One idea each, in ordinary words: "Limits", "General form", "So what?". Headings that are the reader's questions are fine.
+
+A sentence that gives a cause ("X, so Y") is often the plainest one on an explaining page. Keep it.
 
 ## 4. Honesty
 - Compute every number yourself, in Python if it is not trivial. Plot the same formulas.
@@ -64,6 +75,7 @@ Look at the render at full size every time, and fix what you find:
 - **Lines:** no title or paragraph ending in one stray word.
 - **Charts:** units on every axis; bars start at zero; a cut axis is marked; log scales are labeled; one y-axis; panels to be compared share a scale; areas are proportional to values. Plotted values match the text.
 - **Gray:** things that differ in meaning differ in line style, shape or fill as well as color.
+- **Wording:** read every line once more against the list in step 3, headings, captions and chart labels included. These patterns are easier to spot than to avoid.
 - **Reader:** the title, the sentence under it and the figure give the point on their own. No term is used before it is defined.
 
 Deliver the PDF. Reply in a few lines: the point, the form you chose, memory against sources, and one honest trade-off.
