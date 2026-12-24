@@ -48,7 +48,7 @@ Known traps:
 |---|---|---|
 | `clock-tower` | Outline (OpenStreetMap). Tower 32 m: [town history](https://example.org/tower). Arches, clock faces, copper cap: [photo](https://example.org/photo), CC BY 4.0 | Hall height, the back wall, window count on the east side |
 
-**Read** means that you opened the page and it says so. Everything else is **Guessed**, including what you remember. State at the top how many models were compared with a photo. When a whole front is invented to suit its street, say so in those words. Tell the user the biggest guesses with each delivery.
+**Read** means that you opened the page and it says so. Everything else is **Guessed**, including what you remember. For more than ten models, also keep `evidence.json` with one word for each id: `photos`, `one-photo`, `described` or `guessed`. A script can count it, so the guessed share is always known. State at the top how many models were compared with a photo. When a whole front is invented to suit its street, say so in those words. Tell the user the biggest guesses with each delivery.
 
 ## 3. Write the model
 
