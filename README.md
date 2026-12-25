@@ -25,6 +25,7 @@ Claude can read the skills straight from this repo, as a plugin marketplace.
 | [model-cutsheet](model-cutsheet/) | PDF of 3D models, each from two angles above a collage of reference photos, with what was checked and what is guessed |
 | [obsidian-graph](obsidian-graph/) | Read-only HTML page of an Obsidian vault: touch force graph, filters, and a reader with links and backlinks |
 | [one-pager](one-pager/) | One textbook-style page on any topic: a worked example, a set of questions, a comparison or a derivation |
+| [pen-review-page](pen-review-page/) | Phone page for reviewing with a stylus: ink on any part, typed comments at a finger tap, self-made pinch zoom and pan, marks saved for Claude to read back |
 | [political-spectrum-heatmap](political-spectrum-heatmap/) | Sourced chart of where voter guides agree and disagree on a ballot |
 | [reading-packet](reading-packet/) | One PDF of excerpts from many sources, each sized to a time budget, with divider pages, source-page stamps and bookmarks |
 | [relief-map](relief-map/) | 3D relief map of a real place for a web page: ground, coast, contour lines, roads and buildings from open data, with pins and a route that plays |

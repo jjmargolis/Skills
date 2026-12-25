@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "general-skills",
-      "description": "One-page explainers, document breakdowns, trade-book PDFs, architecture and BPMN diagrams, treemaps, woodcut drawings, 3D landmarks and relief maps",
+      "description": "One-page explainers, document breakdowns, trade-book PDFs, architecture and BPMN diagrams, treemaps, woodcut drawings, 3D landmarks, relief maps and pen review pages",
       "source": "./",
       "strict": false,
       "license": "CC-BY-4.0",
@@ -22,6 +22,7 @@
         "./model-cutsheet",
         "./obsidian-graph",
         "./one-pager",
+        "./pen-review-page",
         "./political-spectrum-heatmap",
         "./reading-packet",
         "./relief-map",
