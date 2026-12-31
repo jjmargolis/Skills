@@ -31,6 +31,7 @@ To upload one skill by hand, download the repo and zip that skill's folder.
 | [political-spectrum-heatmap](political-spectrum-heatmap/) | Sourced chart of where voter guides agree and disagree on a ballot |
 | [reading-packet](reading-packet/) | One PDF of excerpts from many sources, each sized to a time budget |
 | [relief-map](relief-map/) | 3D relief map of a real place for a web page, from open data, with pins and a route that plays |
+| [system-dashboard](system-dashboard/) | Interactive page of how a project's parts connect: 3D sheets where picking one system lights everything linked to it |
 | [voice-audit](voice-audit/) | Table of Claude-sounding strings in app copy or docs, each with a plain rewrite to accept, keep or reword |
 | [voronoi-treemap](voronoi-treemap/) | Circular Voronoi treemap: a disc of cells sized by value, grouped by colour and rim arcs |
 | [woodcut-ornaments](woodcut-ornaments/) | Drawings in a two-ink woodcut style written as math, exported as SVG or Android VectorDrawable |

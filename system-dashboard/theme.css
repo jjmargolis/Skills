@@ -1,0 +1,12 @@
+/* The look, and nothing else: replace this file (build.py --theme) to restyle the page.
+   Data names colours by slot, c1 to c8, so a new theme never touches the data. */
+:root {
+  color-scheme: dark;
+  --bg: #0b0f14; --panel: #0f151d; --plate: #121a24; --line: #2a3a4e;
+  --ink: #dbe4ee; --dim: #93a1b3; --hot: #ffd166;
+  --c1: #b197fc; --c2: #4fd1a5; --c3: #f6c453; --c4: #ff6b6b;
+  --c5: #6ea8ff; --c6: #ff8fc7; --c7: #ff9d5c; --c8: #8b98a9;
+  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --radius: 5px;
+}

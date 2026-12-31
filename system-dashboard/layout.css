@@ -1,0 +1,86 @@
+/* Structure. Colours, type and corner radius come from theme.css. */
+* { box-sizing: border-box; min-width: 0 }
+html, body { height: 100%; margin: 0 }
+body { display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--sans) }
+button { font: inherit; color: inherit; cursor: pointer }
+:focus-visible { outline: 2px solid var(--hot); outline-offset: 1px }
+[hidden] { display: none !important }
+h1, h2, h3, h4, p { margin: 0 }
+
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 16px; border-bottom: 1px solid var(--line) }
+h1 { font-size: 17px }
+h1 span { font-weight: 400; color: var(--dim) }
+#totals { display: flex; flex-wrap: wrap; gap: 2px 16px; font: 12px var(--mono); color: var(--dim) }
+#totals b { font-weight: 500; color: var(--ink) }
+.keys { display: flex; flex-wrap: wrap; gap: 6px }
+.keys button { min-width: 44px; height: 36px; padding: 0 12px; background: var(--plate); border: 1px solid var(--line); border-radius: var(--radius) }
+.keys button:hover { border-color: var(--dim) }
+.keys button[aria-pressed=true] { background: var(--ink); color: var(--bg) }
+#views { margin-left: auto }
+
+#stackview { flex: 1; min-height: 0; display: grid; grid-template-columns: 260px 1fr 350px }
+#rail, #inspect { overflow: auto; background: var(--panel); scrollbar-width: thin; scrollbar-color: var(--line) transparent }
+#rail { position: relative; padding: 8px; border-right: 1px solid var(--line) }
+#inspect { padding: 16px; border-left: 1px solid var(--line) }
+h3, h4, .eyebrow { font: 500 11px var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--dim) }
+#rail h3 { margin: 12px 8px 4px }
+.system { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 4px 8px; text-align: left; background: none; border: 0; border-radius: var(--radius) }
+.system:hover, .part:hover { background: var(--plate) }
+.system.on { background: var(--plate); box-shadow: inset 3px 0 var(--hot) }
+.system.touched .name { color: var(--hot) }
+.system .name { flex: 1 }
+.system .count { font: 11px var(--mono); color: var(--dim) }
+.meter { display: flex; gap: 2px }
+.meter i { width: 5px; height: 12px; border-radius: 1px; background: var(--line) }
+.meter .s1 { background: linear-gradient(to top, var(--ink) 50%, var(--line) 50%) }
+.meter .s2 { background: var(--ink) }
+
+#stage { display: flex; flex-direction: column; min-height: 0 }
+#canvasbox { position: relative; flex: 1; min-height: 320px }
+#stack { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none }
+#tip { position: absolute; z-index: 2; max-width: 240px; padding: 6px 9px; pointer-events: none; background: var(--plate); border: 1px solid var(--dim); border-radius: var(--radius) }
+#tip b, #tip span { display: block }
+#tip span { font-size: 12px; color: var(--dim) }
+#legend { display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 8px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--dim) }
+#legend div { display: flex; flex-direction: column; gap: 2px }
+#legend p { flex-basis: 100% }
+#legend h4 { color: var(--ink) }
+#legend span { display: flex; align-items: center; gap: 7px }
+
+#inspect h2 { margin: 4px 0 6px; font-size: 21px; line-height: 1.2; text-wrap: balance; overflow-wrap: anywhere }
+#inspect section { display: flex; flex-direction: column; gap: 5px; margin-top: 18px }
+#inspect h4 { padding-bottom: 4px; border-bottom: 1px solid var(--line) }
+.cap { font-size: 13px; color: var(--dim); overflow-wrap: anywhere }
+.chip { padding: 1px 6px; font: 500 11px var(--mono); white-space: nowrap; color: var(--c, var(--dim)); border: 1px solid; border-radius: 3px }
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.part { display: flex; flex-wrap: wrap; align-items: baseline; align-content: center; gap: 2px 8px; width: calc(100% + 12px); margin: 0 -6px; min-height: 32px; padding: 5px 6px; text-align: left; background: none; border: 0; border-radius: var(--radius) }
+.part b { font-weight: 600 }
+.part .how { flex-basis: 100%; font-size: 12px; color: var(--dim) }
+.split { display: flex; gap: 2px; height: 10px }
+.split i { border-radius: 2px; background: var(--c) }
+.stages { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px }
+.stages span { font-size: 11px; line-height: 1.2; color: var(--dim) }
+.stages span::before { content: ''; display: block; height: 6px; margin-bottom: 4px; border-radius: 2px; background: var(--line) }
+.stages .s1::before { background: linear-gradient(to right, var(--ink) 50%, var(--line) 50%) }
+.stages .s2::before { background: var(--ink) }
+.bars svg { display: block; width: 100% }
+.note { padding: 9px 11px; font-size: 13px; background: var(--plate); border-left: 3px solid var(--hot) }
+
+#panelview { flex: 1; min-height: 0; padding: 10px 16px; display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)) }
+.panel { display: flex; flex-direction: column; min-height: 220px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius) }
+.panel > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line) }
+.panel h2 { font-size: 14px }
+.panel svg { flex: 1; width: 100%; min-height: 0; padding: 6px }
+.panel.big { position: fixed; inset: 8px; z-index: 5; box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .7) }
+.panel.big svg { cursor: grab; touch-action: none }
+
+@media (max-width: 1180px) { #stackview { grid-template-columns: 220px 1fr 300px } }
+@media (max-width: 860px) {
+  html, body { height: auto }
+  #stackview { display: flex; flex-direction: column }
+  #rail { max-height: 220px; border-right: 0; border-bottom: 1px solid var(--line) }
+  #canvasbox { flex: none; height: 90vw }
+  #inspect { overflow: visible; border-left: 0; border-top: 1px solid var(--line) }
+  .keys button, .system, .part { min-height: 44px }
+  #views { margin-left: 0 }
+}

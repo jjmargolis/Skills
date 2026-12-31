@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="claude:search" content="{{SEARCH}}">
+<style>{{THEME_CSS}}
+{{LAYOUT_CSS}}</style></head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <p id="totals"></p>
+  <div class="keys" id="turns" role="group" aria-label="View of the stack">
+    <button type="button" data-view="stack">Stack</button><button type="button" data-view="top">Top sheet</button><button type="button" data-view="side">Side</button><button type="button" data-zoom="out" aria-label="Zoom out">&minus;</button><button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+  </div>
+  <div class="keys" id="views" role="group" aria-label="Page" hidden>
+    <button type="button" data-page="stackview" aria-pressed="true">Connections</button><button type="button" data-page="panelview" aria-pressed="false">Panels</button>
+  </div>
+</header>
+<main id="stackview">
+  <nav id="rail" aria-label="Systems"></nav>
+  <div id="stage">
+    <div id="canvasbox"><canvas id="stack" role="img"></canvas><div id="tip" hidden></div></div>
+    <div id="legend"></div>
+  </div>
+  <aside id="inspect" aria-live="polite"></aside>
+</main>
+<main id="panelview" hidden></main>
+<script id="data" type="application/json">{{DATA}}</script>
+<script>{{EXPLORER_JS}}</script>
+<script>{{PANELS_JS}}</script>
+</body></html>
