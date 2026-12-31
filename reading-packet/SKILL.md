@@ -5,7 +5,7 @@ description: Bind excerpts from several PDFs into one reading packet with a cove
 
 # Reading packet
 
-A reading packet is one PDF made of excerpts from several source PDFs, in a set order, sized so each reading fits a time budget. `packet.py` builds it from a TOML manifest.
+One PDF of excerpts from several source PDFs, each sized to a time budget. `packet.py` builds it from a TOML manifest: a cover, contents grouped by section, a divider page before each reading, a source-page stamp on every page, and bookmarks.
 
 ## Steps
 
@@ -16,13 +16,6 @@ A reading packet is one PDF made of excerpts from several source PDFs, in a set 
 5. **Write the manifest** (format in the docstring of `packet.py`). Every reading has `title`, `source`, `file`, `pages`, `kind` and `why`; `link`, `note` and `section` are optional. `why` says what this excerpt gives the reader, not what the source is.
 6. **Check, then build.** `python3 packet.py manifest.toml --check` prints pages and time per reading; fix any reading over budget. Then run without `--check`. Set `image_dpi = 150` in the manifest when the packet is over about 20 MB; scans stay legible at 150.
 7. **Inspect the result.** Render the cover, contents, one divider and a stamped figure page. Confirm the bookmarks with `get_toc()`.
-
-## What the packet contains
-
-- Cover with title, subtitle, date, reading count, page count and total time, and an intro paragraph from the manifest.
-- Contents grouped by `section`, with the packet page and time for each reading.
-- For each reading, a divider page (source, pages taken out of the total, time, why, note, link), then the pages, each stamped in the bottom margin with the packet page, reading number and source page.
-- PDF bookmarks for the cover, contents and every reading.
 
 ## Rules
 

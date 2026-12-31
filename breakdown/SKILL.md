@@ -1,11 +1,11 @@
 ---
 name: "breakdown"
-description: "Break a dense document (regulation, contract, policy, standard, paper, report, or chosen chapters of one) into a published HTML page: a click-to-expand tree of its points with one-line headlines, graded by weight, plus a table of its key figures, all opening to the verbatim text. Use when asked to break down, digest or outline a long document, or to make one navigable with its exact wording a click away."
+description: "Break a dense document (regulation, contract, policy, paper, report) into an HTML page: a click-to-expand tree of graded one-line points and a table of key figures, each opening to the verbatim text. Use when asked to break down, digest or outline a long document, or to make its exact wording a click away."
 ---
 
 # Breakdown
 
-One HTML artifact that lets a reader get the substance of a long document in a minute and then check any point against its exact wording. With every node closed, it reads as one-line headlines and a table of figures. Opened up, it shows the verbatim text, graded by weight and cited to the source page.
+One HTML page that gives the substance of a long document in a minute. Closed, it reads as one-line headlines and a table of figures. Opened, it shows the verbatim text, graded by weight and cited to the source page.
 
 ## 1. Extract
 - Use `pdftotext -layout` for a PDF, or the matching extractor for other formats. Find the line ranges for the requested part from the table of contents, cut those lines out, and strip running headers and footers. Read the whole range. Do not skim it, and do not stop at boxed or highlighted summaries.
@@ -25,8 +25,8 @@ For any other document, take the three distinctions a careful reader would make,
 
 ## 3. Write it
 - **Verbatim first.** Top-grade text goes in curly quotes, exactly as written. Mark a cut with `…` and an edit with `[ ]`. Other grades may mix a quote with a close paraphrase, but the quote marks must show which words are verbatim.
-- **Tree.** Keep the document's numbering. Each section node is `{n, t, h, p, k}`, where `h` is a one-line headline of the section's main point in plain words. Someone reading only the closed tree gets the gist. Put children in grade order. Long runs of examples go in a sub-node, closed by default.
-- **Figures table.** List every fixed figure (thresholds, deadlines, amounts, rates, results), each with a ≤12-word plain reading, its citation, its grade, and the verbatim source. Each row opens to the verbatim text. Keep the plain reading short, because the detail sits behind the click. A row that can't be understood without the click needs rewording.
+- **Tree.** Keep the document's numbering. Each section node is `{n, t, h, p, k}`, where `h` is a one-line headline of the section's main point in plain words. Put children in grade order. Long runs of examples go in a sub-node, closed by default.
+- **Figures table.** List every fixed figure (thresholds, deadlines, amounts, rates, results), each with a ≤12-word plain reading, its citation, its grade, and the verbatim source. Each row opens to the verbatim text. A row that can't be understood without the click needs rewording.
 - Open with a two- or three-sentence lead, starting in small caps, giving the document's substance. Under it put the key to the three grades, then the figures, then *expand all · collapse all*, then the tree. End with a one-line footnote on the quoting conventions and what was left out.
 
 ## 4. Style: Carovision in HTML

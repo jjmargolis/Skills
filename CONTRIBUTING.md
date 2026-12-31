@@ -4,10 +4,9 @@ This repo is public. It holds general-purpose skills and the files they need to 
 
 ## What belongs here
 
-- A skill folder: `SKILL.md` plus the scripts, templates, fonts and reference files the skill uses.
+- A skill folder: `SKILL.md` plus the scripts, templates, fonts and reference files the skill uses. Code goes in its own file, so that it is copied and never retyped.
 - Examples written for the skill itself, with invented or public-domain subjects.
 - Example drawings made with woodcut-ornaments, in `drawings/` and `images/`, added only when the user picks one to keep.
-- Packaged copies of skills in `dist/` folders.
 - Test cases for a skill, in `evals/<skill>/`, with invented prompts. They stay outside the skill folder to keep the skill light.
 - Repo files: README, license, this guide, and `.claude-plugin/marketplace.json`, which lists the skills for installation.
 

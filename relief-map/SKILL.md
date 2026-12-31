@@ -1,6 +1,6 @@
 ---
 name: relief-map
-description: Build a 3D relief map of a real place for a web page from open data, with ground, contour lines, coast, lakes, roads and buildings, plus pins and a route that plays under a moving camera. Use when asked for a 3D, topographic, relief or isometric map of an island, town, valley or trail, or to put models of buildings on a map. For one building in detail, use landmark-models.
+description: Build a 3D relief map of a real place for a web page from open data: ground, contours, coast, roads and buildings, with pins and a route that plays. Use when asked for a 3D, topographic, relief or isometric map of an island, town, valley or trail, or to put models of buildings on a map. For one building in detail, use landmark-models.
 ---
 
 # Relief map

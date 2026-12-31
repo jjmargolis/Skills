@@ -3,7 +3,7 @@ name: "bpmn"
 description: "Draw a business process in full BPMN 2.0.2: real notation from BPMN XML, right-angle flows, every element labeled, linted and checked by eye. Use when asked for full BPMN, or when the process needs boundary events, error or compensation handling, event sub-processes, or inclusive or event-based gateways; for a simple process use bpmn-light."
 ---
 
-BPMN Process Diagram Skill, full notation. Concise, Deliberate, Standard. BPMN 2.0 XML, rendered to SVG, under strict rules. `spec.md` beside this file is the whole standard distilled; find the section in its contents list and look a rule up there before you rely on it.
+BPMN 2.0 XML, rendered to SVG, under strict rules. `spec.md` beside this file is the standard distilled. It is long: read its contents list, then only the section you need, before you rely on a rule.
 
 - **Real BPMN, not a lookalike.** Write a `.bpmn` file (model plus `BPMNDiagram`) and render it with bpmn-js: `npm i bpmn-js bpmnlint playwright && npx playwright install chromium` (skip Playwright where it is already installed), then `node render.cjs x.bpmn`. Never draw BPMN shapes in Mermaid or by hand in SVG: the result is a picture that no BPMN tool can open, edit or check.
 - **Simplest construct that is true.** Start from the light palette (tasks, XOR and AND gateways, plain events). Reach for boundary events, event sub-processes, inclusive or event-based gateways, compensation, or multi-instance only when the process really behaves that way.

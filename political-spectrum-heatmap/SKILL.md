@@ -7,8 +7,6 @@ description: "Build a political spectrum heatmap: a sourced chart of where voter
 
 Ask only for what is missing: the address or district, and the election (default: the next general election). Stay neutral: report the guides' positions and give no recommendation of your own.
 
-Create a task list: ballot, guides, positions, build, verify.
-
 ## 1. Pin down the ballot
 - List every contest on the user's ballot: federal, statewide, legislative, local, judicial, and every ballot proposal. Prefer the official sample ballot or certified candidate list.
 - Name the nominees and which party lines they appear on, including fusion lines where those exist.
@@ -31,10 +29,9 @@ Create a task list: ballot, guides, positions, build, verify.
 - For a candidate race, the Y side is the most-endorsed candidate.
 - Split = share of guides on the losing side, among guides that took a position. Declines are excluded.
 - Sort contests from most split to most agreed, in bands: Most split (40% or more), Contested (20–39%), Mostly agreed (under 20%).
-- Write a one-sentence takeaway saying where the real fights are and which camps break apart. Don't restate the table.
+- Write a one-sentence takeaway saying where the real fights are and which camps break apart.
 
 ## 5. Build
-If a page-design skill is available, load it before writing the page.
 - **Layout:** contests down the left (name plus a one-line plain-English summary), then a split bar with the W–L count, then guide columns with rotated names under camp headers.
 - **Chips:** solid blue = Y or most-endorsed; peach = N or rival; dashed outline = declined; dot = no position. Put candidate initials inside the chips.
 - **Interactive artifact:** tapping a chip shows guide, contest, position and a source link. Store all sources in one JS object keyed by short ids. Works at phone width, with the table scrolling horizontally inside its own container and a sticky contest column. Light and dark themes.

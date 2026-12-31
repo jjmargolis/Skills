@@ -3,7 +3,7 @@ name: "architecture-diagram"
 description: "Draw clean architecture or data-flow diagrams in Mermaid: right-angle lines, every node and edge labeled, legend inside, checked by eye. Use when asked to diagram a system, its components, services or data flow, or to turn a codebase or design doc into an architecture (C4) diagram."
 ---
 
-System Architecture Diagram Skill. Concise, Deliberate, Professional. Mermaid, rendered to SVG, under strict rules.
+Mermaid, rendered to SVG, under strict rules.
 
 - **Right angles only.** Render with Mermaid's ELK layout and straight segments: config `"layout": "elk"`, `"flowchart": { "curve": "linear", "htmlLabels": false }`, using a pinned Mermaid CLI that bundles ELK (11.14+). Never ship the default curved layout.
 - **Top to bottom, in layers.** `flowchart TB`, with things laid out in the order data moves through them. Group by boundary (e.g. trust zones) in subgraphs.

@@ -3,7 +3,7 @@ name: "bpmn-mermaid"
 description: "Sketch a business process in BPMN style as a Mermaid flowchart that renders anywhere Mermaid does (GitHub, VS Code, Copilot chat). Looser than real BPMN; for reading, not for tools. Use when asked for a process or workflow diagram in Mermaid, or one that must render inside Markdown."
 ---
 
-BPMN Sketch Skill, in Mermaid. Quick, Readable, Portable. Mermaid has no BPMN shapes, so this borrows flowchart shapes that look close enough to read as BPMN. It is a sketch: use the `bpmn` or `bpmn-light` skill when the diagram must be valid BPMN or open in a BPMN tool.
+Mermaid has no BPMN shapes, so this borrows flowchart shapes that look close enough to read as BPMN. It is a sketch: use the `bpmn` or `bpmn-light` skill when the diagram must be valid BPMN or open in a BPMN tool.
 
 - **Left to right.** `flowchart LR`, happy path first, alternatives after it.
 - **One pool, the rest as boxes.** Wrap the process in one `subgraph` named for its organisation. Draw each outside party as a single plain box outside it (`customer["Customer"]:::pool`). Don't nest lane subgraphs: Mermaid lays them side by side, not stacked, so put the role in the task label instead.

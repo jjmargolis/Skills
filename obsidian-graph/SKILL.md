@@ -5,7 +5,7 @@ description: Compile an Obsidian vault into one read-only HTML page (touch-frien
 
 # Obsidian graph
 
-The page is a snapshot of an Obsidian vault: a force-directed graph of every note that can be dragged, panned and pinch-zoomed, glyphs chosen by `type` or another property, filters by folder, glyph value, any frontmatter property and search text, a Files sidebar with the vault's folder tree, a Labels toggle that names every node, and a reader that shows a tapped note's properties, rendered text, links and backlinks, with navigation between notes and a Close button (×, or Escape) that closes the note and leaves the view where it is; Reset in the header zooms out to the whole graph. Toolbar buttons are icons with labels for touch and screen readers. `build.py` writes it from the vault; `viewer.html` is the page template. The page is read-only; to update it, rebuild and republish.
+`build.py` compiles a vault into one page from the template `viewer.html`: a force-directed graph with filters, a folder tree, and a reader that shows a tapped note with its links and backlinks. The page is a read-only snapshot; to update it, rebuild and republish.
 
 ## Steps
 
@@ -43,15 +43,8 @@ Each note is drawn as a vector glyph. The Glyphs controls in Filters set three t
 
 `type` values have fixed glyphs: map (ring and dot), spec (cross), report (square), design (hexagon), decision (diamond), question (question mark), risk (triangle), org (columned building), company (flag), source (open book), note (circle). Other values take the simplest unused shapes, filled and then outlined; notes without a value are a grey dot. `--glyph person=triangle:open` sets a type's glyph; the shape library is `SHAPES` in `build.py`, each glyph a list of filled and stroked SVG paths in a [-1, 1] box.
 
-## Style
+## Changing the page
 
-Text panels follow carovision: Times body (Tinos as the web fallback), Libre Bodoni Bold titles, small-caps labels, hairline rules, black on white, inverted in dark mode. The graph is ink only: glyphs as above, node size by backlinks, the selected note ringed with its neighbours in full ink and the rest faded, labels shown when zoomed in.
-
-## Rules
-
-- Read-only: the page never edits notes, and says nothing about saving.
-- Keep the page self-contained: data inline, libraries from jsDelivr pinned to exact versions (force-graph, marked, DOMPurify).
-- Note bodies are sanitised with DOMPurify before rendering; external links open in a new tab.
-- Tested on a 363-note vault with 1,088 links and at 2,000 notes and 7,000 links: 60 fps on a phone-sized viewport.
+Keep it self-contained, with data inline and libraries from jsDelivr pinned to exact versions. Keep note bodies sanitised with DOMPurify. The style follows carovision: Times and Libre Bodoni, hairline rules, ink only, inverted in dark mode.
 
 Requires Python 3.9+ and PyYAML.

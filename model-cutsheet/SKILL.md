@@ -1,6 +1,6 @@
 ---
 name: model-cutsheet
-description: Make a photo cutsheet of 3D models, showing each model from two camera angles with a collage of reference photos of the real thing under it, plus what was checked and what is guessed. Use when asked for a cutsheet of models, to compare a model with photos or references, or to show how close a set of models is to reality. For several takes on one drawing, use woodcut-ornaments.
+description: Make a PDF cutsheet of 3D models: each from two angles above photos of the real thing, with what was checked and what is guessed. Use when asked for a cutsheet of models, or to compare a model with photos or references. For several takes on one drawing, use woodcut-ornaments.
 ---
 
 # Model cutsheet

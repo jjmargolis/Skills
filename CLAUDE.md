@@ -1,8 +1,7 @@
 # Skills repo rules
 
-This is a public repo of general-purpose skills, kept as a portable backup. Follow [CONTRIBUTING.md](CONTRIBUTING.md).
+This repo is public. Follow [CONTRIBUTING.md](CONTRIBUTING.md) for what belongs here and the checks before a PR.
 
-- Commit a skill, the files it needs to run, and its test cases in `evals/<skill>/`. Commit nothing made with a skill: outputs, worked projects and their code stay in the project that made them. The one exception is woodcut-ornaments example drawings in `drawings/` and `images/`, added only when the user picks one to keep.
-- A skill written or improved during project work carries that project's examples. Before committing it, replace every project term, path, number and quote with a generic example.
-- Refer to the person as "the user", never by name.
+- Commit nothing made with a skill. The one exception is woodcut-ornaments example drawings, added only when the user picks one to keep.
+- Before committing a skill written during project work, replace every project term, path, number, quote and personal name with a generic example.
 - Add a skill here only when the user asks for it in their own words.
