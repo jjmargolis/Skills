@@ -1,6 +1,6 @@
 ---
 name: landmark-models
-description: Build real places as small 3D models in code (a landmark, a shopfront, a room, a food stall) in true metres, from mapped outlines and photos, with a record of what is sourced and what is guessed; then check, preview and fit them into a 3D map, split a whole city between modellers, and draw app icons from the models. Use when asked to model a building or landmark in 3D, add 3D models or model icons to a map or app, or plan a set of them.
+description: Build real places (a landmark, a shopfront, a room, a food stall) as small 3D models in code, at true size from mapped outlines and photos, recording what is sourced and what is guessed. Use when asked to model a building or landmark in 3D, add 3D models or model icons to a map or app, or plan a set of them.
 ---
 
 # Landmark models

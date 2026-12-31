@@ -41,8 +41,7 @@ Items paint in order. The first is the paper itself, `ground(box)` from `pen`, s
 - **Shapes combine exactly.** `union`, `subtract`, `intersect` and `clip` (`region.mjs`) cut lines and arcs only where they cross, so results are lines and arcs again. Subtract to carve (a window from a wall, a gap where one strap passes under another), clip to lay lines into a shape.
 - **Patterns** come from `pattern.mjs`. An Islamic star pattern is a tiling and one contact angle: `strands(hankin(patch(TILINGS['4.8.8'], box, xf.scale(edge)), rad(67.5)))`, then `straps(ss, weave(ss), {w, ink, paper, box})` for woven straps, or `line` on the strands for plain lines. Angles near 60° to 75° give the classic stars; the tiling's big polygon sets the star's points (8, 12, 6). The same method runs on any convex tiles (`dual`, `penrose`); `hyperbolic(p, q)` gives Escher's Circle Limit ground in exact arcs; `truchet` gives Smith's quarter-circle weaves; `rosette` and `orbit` repeat any motif round a centre.
 - **Flow and scatter.** `streamlines(field, region, {spacing})` fills a shape with evenly spaced lines that follow a direction field (`along`, `around`, `radial`, or `levelOf(f)` for contours of any height or shading f); `scatter(region, spacing)` places marks evenly at a density. Either spacing can be a function of position, which is how a field carries tone.
-- **A subject in depth is modelled in 3D** (`space.mjs`): points and curves in real units, drawn through a camera, so every member lands where the model puts it.
-- **Model in real units.** Build the subject from its real measurements, then place it with one transform (`xf.compose`, `xf.basis`).
+- **Model in real units.** Build the subject from its real measurements, then place it with one transform (`xf.compose`, `xf.basis`). A subject in depth is modelled in 3D and drawn through a camera (`space.mjs`).
 
 ## Weight
 

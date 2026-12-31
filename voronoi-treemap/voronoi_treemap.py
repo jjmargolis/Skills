@@ -93,7 +93,7 @@ def diagram(P, S, w):
         for j in np.argsort(dist)[1:]:
             # Sites are taken nearest first. With every vertex within r of
             # s_i, site j can only cut if (dist - r)^2 - w_j < r^2 - w_i
-            # (PROOF.pdf, lemma on skipped sites), so the rest are skipped.
+            # and once that fails, every farther site is skipped.
             r = np.hypot(*(c - S[i]).T).max()
             if dist[j] >= r + np.sqrt(max(r * r - w[i] + w.max(), 0.0)):
                 break

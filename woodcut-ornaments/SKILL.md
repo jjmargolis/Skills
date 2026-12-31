@@ -1,17 +1,17 @@
 ---
 name: woodcut-ornaments
-description: Draw anything in a two-ink woodcut style by writing it as math (an object, a building, an ornament, a star pattern, an icon, a scene from a photo), every outline an exact chain of straight lines and circular arcs computed in code, never generated. Draws six independent takes on one cutsheet (two of a building or place, modelled as solids under one sun), iterates on the person's pick, then exports SVG, inline SVG or Android VectorDrawable. Use when asked to draw, sketch, or make an icon, mark, fleuron, pattern or illustration in a woodcut, engraved or letterpress look, or when asked for woodchip (this skill's nickname).
+description: Draw anything in a two-ink woodcut style as math: exact lines and arcs computed in code. Shows several independent takes on one sheet, refines the pick, and exports SVG or Android VectorDrawable. Use when asked to draw, sketch, or make an icon, mark, fleuron, pattern, building, scene or illustration in a woodcut, engraved or letterpress look, or when asked for woodchip (this skill's nickname).
 ---
 
 # Woodcut ornaments
 
-Drawing by writing math, as interpretation. Each picture is one idea, decided before a line is cut, then built as code from the subject's own construction, in its real measurements, as lines and circular arcs. Lines and arcs are exact under moving, turning, mirroring and scaling; every other curve (a conic, a spiral, a member seen through a camera, the edge of a swelling cut) is written as a function and fitted with tangent arcs to a tenth of a pixel. Shapes combine exactly (union, subtract, clip), so a cut, a strap or a shaded plane is again lines and arcs. Tone is line width. One drawing's code is the single source for every size and format.
+Drawing by writing math, as interpretation. Each picture is one idea, decided before a line is cut, then built as code from the subject's own construction and real measurements. Everything is straight lines and circular arcs; any other curve is a function fitted with tangent arcs to a tenth of a pixel. Tone is line width. One drawing's code is the single source for every size and format.
 
 Needs Node 18 or later and Playwright's Chromium. No packages to install. Copy the folder into the working directory and write each project in a folder of its own.
 
 ## The layers, and when to read each
 
-Each module's opening comment says what it is for and lists its exports. Read that header; read a function's body only when you need how it works. Load a layer only when the task needs it.
+Load a layer only when the task needs it. Each module's opening comment lists its exports: read that, and a function's body only when you need how it works.
 
 | Layer | Read | When |
 |---|---|---|
@@ -26,8 +26,6 @@ Each module's opening comment says what it is for and lists its exports. Read th
 | **Motifs** | `parts.mjs` | Ornament: `sunRays`, `leaf`, `sprig`, `palmate`, `grapes`, `tendril`, `rinceau`, `loops`, `swell`, `lozenge`. Growth: `tree` (forks by Leonardo's rule), `marks` (foliage and grass), `frond` (fern) |
 | **Reference** | `REFERENCE.md`, `image.mjs`, `values.mjs` | Drawing from a photo: read its essence and masses, measure its values, compare the drawing's; fit a camera only where placement is the point |
 | **Output** | `check.mjs`, `targets/`, `cutsheet.mjs` | Showing the sheet and exporting files (this file says how) |
-
-The brief names the layers a drawing needs (section 1), so each run loads those and no others.
 
 ## 1. Take the brief, and say what happens next
 

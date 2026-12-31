@@ -3,7 +3,7 @@ name: "bpmn-light"
 description: "Draw a business process in BPMN light: the small standard subset anyone can read, from BPMN XML, right-angle flows, linted and checked by eye. Use when asked for a process map, workflow, swimlane or BPMN diagram for general readers; the default among the BPMN skills."
 ---
 
-BPMN Process Diagram Skill, light notation. Concise, Deliberate, Readable. BPMN 2.0 XML, rendered to SVG, under strict rules. Light means the Descriptive conformance sub-class of BPMN 2.0.2 (Table 2.1): valid BPMN that a reader needs no training for.
+BPMN 2.0 XML, rendered to SVG, under strict rules. Light means the Descriptive conformance sub-class of BPMN 2.0.2 (Table 2.1): valid BPMN that a reader needs no training for.
 
 - **The palette, and nothing else.** Pool, lane. Task, user task, service task, sub-process, call activity. Exclusive (X) and parallel (+) gateways. Start events: plain, message, timer. End events: plain, message, terminate. Sequence flow, message flow. Data object, data store, text annotation, group, association. If the process needs anything more, use the full `bpmn` skill instead of bending these.
 - **Real BPMN, not a lookalike.** Write a `.bpmn` file (model plus `BPMNDiagram`) and render it with bpmn-js: `npm i bpmn-js bpmnlint playwright && npx playwright install chromium` (skip Playwright where it is already installed), then `node render.cjs x.bpmn`. Never draw BPMN shapes in Mermaid or by hand in SVG: the result is a picture that no BPMN tool can open, edit or check.

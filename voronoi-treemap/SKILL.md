@@ -47,13 +47,11 @@ python voronoi_treemap.py data.csv
 
 Writes `data.png` (300 dpi) and `data.svg` beside the CSV and prints the cell count, the largest area error and how the labels were placed. About 5 seconds for 50 cells, 2 minutes for 200; allow a 5-minute timeout. The same CSV always gives the same picture.
 
-## 4. What the script guarantees
-
-Full statements and proofs are in `PROOF.pdf` (source: `PROOF.tex`). `python verify.py data.csv` reproduces its measurements (needs Shapely).
+## 4. How to read the chart
 
 - **Size.** Area is linear in value at every level. The script measures each finished cell and fails if any is more than 0.1% off.
-- **Placement.** Each parent region is cut into power-diagram cells, so cells are convex, do not overlap, leave no gaps and stay inside their group. Position carries no data.
-- **Labels.** Name over bold value, at the largest font that keeps the block inside the cell. An icon goes above or below the text, whichever allows the larger font, and is dropped where it does not fit.
+- **Placement.** Each parent region is cut into power-diagram cells, so cells do not overlap or leave gaps. Position carries no data.
+- **Labels.** Name over bold value, at the largest font that keeps the block inside the cell. An icon is dropped where it does not fit.
 - **Small cells.** A cell too small for 4.5pt text shows a key number; its name and value are in the key under the chart. A cell too small for the number is listed in the key with a dot.
 - **Arcs.** Each group has a heavy arc outside the rim with its total and name. In a 3-level chart each subgroup has a thin arc inside the group's. A subgroup that touches no rim is named in the key with its members.
 
