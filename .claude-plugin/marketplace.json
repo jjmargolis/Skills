@@ -26,6 +26,7 @@
         "./political-spectrum-heatmap",
         "./reading-packet",
         "./relief-map",
+        "./system-dashboard",
         "./voronoi-treemap",
         "./woodcut-ornaments"
       ]
